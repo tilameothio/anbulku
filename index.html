@@ -1,0 +1,3593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="AnabulKu" />
+  <meta name="theme-color" content="#F6F8F6" />
+  <title>AnabulKu — Kesehatan & Keuangan Anabul</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              mist: '#F6F8F6',
+              tint: '#E8F1EE',
+              teal: '#4A7C6F',
+              dark: '#3A6358',
+              border: '#E4ECE7',
+            },
+            oat: '#FAF8F5',
+            ink: {
+              main: '#24312D',
+              muted: '#667872',
+              soft: '#8FA09A',
+            },
+            cat: {
+              peachBg: '#F6E8DC',
+              peachText: '#B86B35',
+              lavBg: '#EFEBF7',
+              lavText: '#6B5699',
+              skyBg: '#E7F1F6',
+              skyText: '#3A6E8C',
+              blushBg: '#FBEAE8',
+              blushText: '#B84A42',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-mist: #F6F8F6;
+      --bg-oat: #FAF8F5;
+      --card-bg: #FFFFFF;
+      --border-soft: #E4ECE7;
+      --accent-teal: #4A7C6F;
+      --accent-teal-dark: #3A6358;
+      --text-main: #24312D;
+      --text-muted: #667872;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #EAEFEA;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    /* Desktop iPhone 430px Shell vs Full-bleed Mobile */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-mist);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(36, 49, 45, 0.10);
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 18px 0;
+        background: radial-gradient(circle at top, #E4ECE7 0%, #DCE5DF 100%);
+      }
+      .app-shell {
+        min-height: calc(100dvh - 36px);
+        max-height: 900px;
+        border-radius: 40px;
+        border: 6px solid #FFFFFF;
+        overflow: hidden;
+      }
+    }
+
+    /* Frosted Glass Sticky Header & Bottom Tab Bar */
+    .ios-header {
+      padding-top: calc(12px + var(--safe-top));
+      background: rgba(246, 248, 246, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-soft);
+      z-index: 30;
+    }
+
+    .ios-tabbar {
+      padding-bottom: calc(10px + var(--safe-bottom));
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-soft);
+      z-index: 30;
+    }
+
+    /* Scrollable Main Area */
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 28px;
+      scroll-behavior: smooth;
+    }
+
+    /* Hide scrollbars nicely */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Bottom Sheet Modal Animation */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: calc(20px + var(--safe-bottom));
+    }
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    /* Soft Card Elevation */
+    .soft-card {
+      background: #FFFFFF;
+      border: 1px solid #E4ECE7;
+      border-radius: 22px;
+      box-shadow: 0 2px 10px rgba(36, 49, 45, 0.025);
+    }
+
+    /* Custom Form Controls */
+    .calm-input {
+      width: 100%;
+      background: #FAF8F5;
+      border: 1.5px solid #E4ECE7;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: #24312D;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+      outline: none;
+    }
+    .calm-input:focus {
+      background: #FFFFFF;
+      border-color: #4A7C6F;
+    }
+
+    /* Subtle Pulse for Active Monitoring */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .pulse-dot {
+      animation: softPulse 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- TOP HEADER -->
+    <header class="ios-header px-4 pb-3 sticky top-0">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-sage-teal text-white flex items-center justify-center shadow-sm">
+            <!-- Cute Paw SVG -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 13.5c-2.6 0-5.5 1.8-5.5 4.3 0 1.5 1.2 2.7 2.8 2.7.9 0 1.8-.3 2.7-.3.9 0 1.8.3 2.7.3 1.6 0 2.8-1.2 2.8-2.7 0-2.5-2.9-4.3-5.5-4.3zm-5.8-2.2c1.2 0 2.2-1.2 2.2-2.7S7.4 5.9 6.2 5.9 4 7.1 4 8.6s1 2.7 2.2 2.7zm3.6-2.5c1.3 0 2.3-1.3 2.3-2.9S11.1 3 9.8 3 7.5 4.3 7.5 5.9s1 2.9 2.3 2.9zm4.4 0c1.3 0 2.3-1.3 2.3-2.9S15.5 3 14.2 3s-2.3 1.3-2.3 2.9 1 2.9 2.3 2.9zm3.6 2.5c1.2 0 2.2-1.2 2.2-2.7s-1-2.7-2.2-2.7-2.2 1.2-2.2 2.7 1 2.7 2.2 2.7z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-[17px] font-extrabold tracking-tight text-ink-main leading-none">AnabulKu</h1>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sage-tint text-sage-teal">Care &amp; Budget</span>
+            </div>
+            <p class="text-[11px] text-ink-muted mt-0.5" id="headerDateLabel">Minggu, 29 November 2026</p>
+          </div>
+        </div>
+
+        <!-- Active Family Member Pill -->
+        <button onclick="openCaregiverQuickSwitch()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border border-sage-border shadow-2xs active:scale-95 transition" title="Ganti Anggota Keluarga Penginput">
+          <span class="w-2 h-2 rounded-full bg-sage-teal"></span>
+          <span class="text-[11px] font-semibold text-ink-main" id="activeCaregiverBadge">Saya</span>
+          <svg class="w-3 h-3 text-ink-muted" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="main-scroll px-4 pt-3 space-y-4" id="mainContainer">
+      <!-- Dynamic View Injected Here -->
+    </main>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="ios-tabbar px-2 pt-2 sticky bottom-0 grid grid-cols-4 gap-1">
+      <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-semibold">Beranda</span>
+      </button>
+      <button onclick="switchTab('kesehatan')" id="nav-kesehatan" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        <span class="text-[10px] font-semibold">Kesehatan</span>
+      </button>
+      <button onclick="switchTab('pengeluaran')" id="nav-pengeluaran" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] font-semibold">Pengeluaran</span>
+      </button>
+      <button onclick="switchTab('keluarga')" id="nav-keluarga" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-semibold">Keluarga</span>
+      </button>
+    </nav>
+
+    <!-- BOTTOM SHEET MODAL CONTAINER -->
+    <div id="modalBackdrop" class="sheet-backdrop fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end justify-center" onclick="handleBackdropClick(event)">
+      <div id="modalPanel" class="sheet-panel w-full max-w-[430px] bg-white rounded-t-[30px] shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+        <div class="pt-2.5 pb-1 flex justify-center shrink-0">
+          <div class="w-10 h-1.5 rounded-full bg-sage-border"></div>
+        </div>
+        <div class="px-5 py-2.5 border-b border-sage-border flex items-center justify-between shrink-0">
+          <h3 id="modalTitle" class="text-[16px] font-bold text-ink-main">Judul</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-sage-mist text-ink-muted flex items-center justify-center text-sm font-bold active:scale-90">✕</button>
+        </div>
+        <div id="modalBody" class="p-5 overflow-y-auto space-y-4">
+          <!-- Dynamic Form / Content -->
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION DIALOG (NO alert/confirm) -->
+    <div id="confirmBackdrop" class="sheet-backdrop fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-5">
+      <div class="w-full max-w-[340px] bg-white rounded-[26px] p-5 shadow-xl border border-sage-border space-y-4">
+        <div class="space-y-1.5 text-center">
+          <div class="w-11 h-11 rounded-2xl bg-cat-blushBg text-cat-blushText mx-auto flex items-center justify-center text-lg font-bold">!</div>
+          <h4 id="confirmTitle" class="text-[16px] font-bold text-ink-main">Konfirmasi</h4>
+          <p id="confirmMessage" class="text-[13px] text-ink-muted leading-relaxed">Apakah Anda yakin?</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="closeConfirm(false)" class="py-2.5 rounded-2xl bg-sage-mist text-ink-main text-[13px] font-semibold active:scale-95 transition">Batal</button>
+          <button id="confirmOkBtn" onclick="closeConfirm(true)" class="py-2.5 rounded-2xl bg-cat-blushText text-white text-[13px] font-semibold active:scale-95 transition">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastEl" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200">
+      <div class="bg-ink-main/95 text-white text-[12px] font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+        <span id="toastIcon">✓</span>
+        <span id="toastText">Tersimpan</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. KONSTANTA, TANGGAL LOKAL INDONESIA & UTILITAS
+     *************************************************************************/
+    const STORAGE_KEY = 'anabulku_app_v1';
+    const LEGACY_STORAGE_KEY = 'anabulku_app_state_v1';
+
+    const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const BULAN_ID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    const SPECIES_LIST = ['Kucing', 'Anjing', 'Kelinci', 'Burung', 'Hamster', 'Lainnya'];
+
+    const EXPENSE_CATEGORIES = [
+      { id: 'Pakan & Snack', label: 'Pakan & Snack', icon: '🍲', barColor: '#4A7C6F', bg: '#E8F1EE', text: '#3A6358' },
+      { id: 'Grooming & Pasir', label: 'Grooming & Pasir', icon: '🧼', barColor: '#3A6E8C', bg: '#E7F1F6', text: '#3A6E8C' },
+      { id: 'Vet & Obat', label: 'Vet & Obat', icon: '🩺', barColor: '#B84A42', bg: '#FBEAE8', text: '#B84A42' },
+      { id: 'Vaksin & Vitamin', label: 'Vaksin & Vitamin', icon: '💉', barColor: '#B86B35', bg: '#F6E8DC', text: '#B86B35' },
+      { id: 'Mainan & Perlengkapan', label: 'Mainan & Perlengkapan', icon: '🧸', barColor: '#6B5699', bg: '#EFEBF7', text: '#6B5699' },
+      { id: 'Penitipan & Lainnya', label: 'Penitipan & Lainnya', icon: '🏡', barColor: '#8C7A5B', bg: '#F5EFE6', text: '#736246' },
+    ];
+
+    const LEGACY_CATEGORY_MAP = {
+      'Makanan & Snack': 'Pakan & Snack',
+      'Pasir & Kebersihan': 'Grooming & Pasir',
+      'Grooming': 'Grooming & Pasir',
+      'Dokter & Obat': 'Vet & Obat',
+      'Vaksin & Vitamin': 'Vaksin & Vitamin',
+      'Perlengkapan & Mainan': 'Mainan & Perlengkapan'
+    };
+
+    const VACCINE_PRESETS = ['F3 / Tricat', 'F4 / Tetracat', 'Rabies', 'DHPPiL', 'Bordetella', 'Leukemia (FeLV)'];
+    const DEWORM_PRESETS = ['Drontal', 'Advocate', 'Revolution', 'NexGard', 'Bravecto'];
+    const SYMPTOM_TAGS = ['Muntah', 'Diare', 'Nafsu Makan Turun', 'Lemas', 'Flu / Bersin', 'Gatal / Jamur', 'Mata Berair', 'Lainnya'];
+    const CAREGIVER_AVATARS = ['🧑🏻', '👩🏻', '👨🏻', '🧕🏻', '👵🏻', '👧🏻', '👦🏻', '🩺', '🐾'];
+    const CAREGIVER_ROLES = ['Pemilik Utama', 'Keluarga', 'Pengasuh / Pet Sitter'];
+
+    function normalizeExpenseCategory(cat) {
+      return LEGACY_CATEGORY_MAP[cat] || cat || 'Pakan & Snack';
+    }
+
+    function normalizeCaregiversList(rawList) {
+      const defaults = [
+        { id: 'cg_saya', name: 'Saya', role: 'Pemilik Utama', avatar: '🧑🏻' },
+        { id: 'cg_pasangan', name: 'Pasangan', role: 'Keluarga', avatar: '👩🏻' },
+        { id: 'cg_ibu', name: 'Ibu', role: 'Keluarga', avatar: '🧕🏻' },
+        { id: 'cg_sitter', name: 'Pet Sitter', role: 'Pengasuh / Pet Sitter', avatar: '🩺' }
+      ];
+      if (!Array.isArray(rawList) || rawList.length === 0) return defaults;
+
+      return rawList.map((item, idx) => {
+        if (typeof item === 'string') {
+          const isOwner = item.toLowerCase() === 'saya';
+          const isSitter = item.toLowerCase().includes('sitter') || item.toLowerCase().includes('pengasuh');
+          return {
+            id: `cg_leg_${idx}_${item.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+            name: item,
+            role: isOwner ? 'Pemilik Utama' : (isSitter ? 'Pengasuh / Pet Sitter' : 'Keluarga'),
+            avatar: isOwner ? '🧑🏻' : (isSitter ? '🩺' : '👩🏻')
+          };
+        }
+        return {
+          id: item.id || uid('cg'),
+          name: item.name || 'Anggota',
+          role: item.role || 'Keluarga',
+          avatar: item.avatar || '🧑🏻'
+        };
+      });
+    }
+
+    /**
+     * Mengembalikan string YYYY-MM-DD sesuai zona waktu lokal perangkat (menghindari pergeseran UTC).
+     */
+    function getLocalDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    /**
+     * Mem-parse YYYY-MM-DD menjadi objek Date lokal pukul 12:00 siang.
+     */
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return new Date();
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3) return new Date();
+      return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+    }
+
+    /**
+     * Format lengkap Indonesia: "Minggu, 29 November 2026"
+     */
+    function formatIndoFull(dateStr) {
+      if (!dateStr) return '-';
+      const d = parseLocalDate(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      return `${HARI_ID[d.getDay()]}, ${d.getDate()} ${BULAN_ID[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    /**
+     * Format ringkas: "29 Nov 2026 (Min)"
+     */
+    function formatIndoShort(dateStr) {
+      if (!dateStr) return '-';
+      const d = parseLocalDate(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      const shortDay = HARI_ID[d.getDay()].slice(0, 3);
+      const shortMonth = BULAN_ID[d.getMonth()].slice(0, 3);
+      return `${d.getDate()} ${shortMonth} ${d.getFullYear()} (${shortDay})`;
+    }
+
+    /**
+     * Tambah bulan pada tanggal YYYY-MM-DD
+     */
+    function addMonthsToDateStr(dateStr, monthsToAdd) {
+      const d = parseLocalDate(dateStr);
+      d.setMonth(d.getMonth() + monthsToAdd);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    /**
+     * Hitung selisih hari dari hari ini ke targetDateStr
+     */
+    function diffDaysFromToday(targetDateStr) {
+      const today = parseLocalDate(getLocalDateStr(0));
+      const target = parseLocalDate(targetDateStr);
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    /**
+     * Lencana hitung mundur jadwal (vaksin / obat cacing)
+     */
+    function getCountdownBadge(nextDateStr, isDone = false) {
+      if (isDone) {
+        return { text: 'Selesai', cls: 'bg-sage-tint text-sage-teal' };
+      }
+      if (!nextDateStr) {
+        return { text: 'Terjadwal', cls: 'bg-oat text-ink-muted' };
+      }
+      const diff = diffDaysFromToday(nextDateStr);
+      if (diff < 0) {
+        return { text: `Terlewat ${Math.abs(diff)} hari`, cls: 'bg-cat-blushBg text-cat-blushText' };
+      }
+      if (diff === 0) {
+        return { text: 'Hari ini!', cls: 'bg-cat-peachBg text-cat-peachText font-bold' };
+      }
+      if (diff <= 14) {
+        return { text: `${diff} hari lagi`, cls: 'bg-cat-peachBg text-cat-peachText' };
+      }
+      return { text: `${diff} hari lagi`, cls: 'bg-sage-tint text-sage-teal' };
+    }
+
+    /**
+     * Hitung umur otomatis dari tanggal lahir -> "2 thn 4 bln"
+     */
+    function calculateAgeLabel(birthDateStr) {
+      if (!birthDateStr) return 'Umur belum diisi';
+      const birth = parseLocalDate(birthDateStr);
+      const now = parseLocalDate(getLocalDateStr(0));
+      let years = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth() - birth.getMonth();
+      if (now.getDate() < birth.getDate()) {
+        months--;
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      if (years < 0) return 'Baru lahir';
+      if (years === 0 && months === 0) return '< 1 bulan';
+      if (years === 0) return `${months} bln`;
+      if (months === 0) return `${years} thn`;
+      return `${years} thn ${months} bln`;
+    }
+
+    function formatRupiah(num) {
+      const val = Number(num) || 0;
+      return 'Rp ' + val.toLocaleString('id-ID');
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Ilustrasi avatar lucu berdasarkan jenis hewan jika belum ada foto upload
+     */
+    function getPetAvatarHTML(pet, sizeClass = 'w-12 h-12', textClass = 'text-xl') {
+      if (pet && pet.photo) {
+        return `<img src="${pet.photo}" alt="${escapeHtml(pet.name)}" class="${sizeClass} rounded-full object-cover border-2 border-white shadow-xs shrink-0" />`;
+      }
+      const speciesMap = {
+        'Kucing': { emoji: '🐱', bg: '#F6E8DC' },
+        'Anjing': { emoji: '🐶', bg: '#E7F1F6' },
+        'Kelinci': { emoji: '🐰', bg: '#EFEBF7' },
+        'Burung': { emoji: '🐦', bg: '#E8F1EE' },
+        'Hamster': { emoji: '🐹', bg: '#FAF0E4' },
+        'Lainnya': { emoji: '🐾', bg: '#E8F1EE' },
+      };
+      const item = speciesMap[pet?.species] || speciesMap['Lainnya'];
+      return `<div style="background:${item.bg}" class="${sizeClass} rounded-full flex items-center justify-center ${textClass} border-2 border-white shadow-xs shrink-0 select-none">${item.emoji}</div>`;
+    }
+
+    /*************************************************************************
+     * 2. DATA CONTOH AWAL (MOCHI & BOBA) & STATE MANAGEMENT
+     *************************************************************************/
+    function createDefaultState() {
+      const today = getLocalDateStr(0);
+      const currentMonthPrefix = today.slice(0, 7); // YYYY-MM
+      const prevMonthDate = addMonthsToDateStr(today, -1);
+      const prevMonthPrefix = prevMonthDate.slice(0, 7);
+
+      return {
+        activeTab: 'beranda',
+        selectedPetId: 'ALL', // 'ALL' atau pet.id
+        healthSubTab: 'berat', // 'berat' | 'vaksin' | 'cacing' | 'keluhan'
+        expenseMonth: currentMonthPrefix, // YYYY-MM
+        expensePetFilter: 'ALL',
+        expenseCatFilter: 'ALL',
+        monthlyBudget: 1500000,
+        activeCaregiver: 'Saya',
+        caregivers: normalizeCaregiversList(null),
+        pets: [
+          {
+            id: 'pet_mochi',
+            name: 'Mochi',
+            species: 'Kucing',
+            breed: 'British Shorthair Mix',
+            gender: 'Betina',
+            birthDate: addMonthsToDateStr(today, -27),
+            color: 'Cream & Putih',
+            sterile: 'Sudah Steril',
+            microchip: 'ANB-2024-8812',
+            allergies: 'Sensitif makanan ayam berlebih (pilih rasa salmon/tuna)',
+            clinicName: 'Klinik Hewan Sehat Satwa — drh. Nadia',
+            clinicPhone: '0812-8899-4411',
+            photo: ''
+          },
+          {
+            id: 'pet_boba',
+            name: 'Boba',
+            species: 'Anjing',
+            breed: 'Toy Poodle',
+            gender: 'Jantan',
+            birthDate: addMonthsToDateStr(today, -18),
+            color: 'Aprikot Karamel',
+            sterile: 'Sudah Steril',
+            microchip: 'ANB-2025-3309',
+            allergies: 'Tidak ada alergi tercatat',
+            clinicName: 'PawCare Pet Clinic — drh. Ardi',
+            clinicPhone: '0813-7722-9010',
+            photo: ''
+          }
+        ],
+        weights: [
+          { id: 'w_1', petId: 'pet_mochi', date: getLocalDateStr(-75), weight: 4.10, condition: 'Ideal', note: 'Timbang rutin bulanan', loggedBy: 'Saya' },
+          { id: 'w_2', petId: 'pet_mochi', date: getLocalDateStr(-45), weight: 4.20, condition: 'Ideal', note: 'Nafsu makan baik', loggedBy: 'Pasangan' },
+          { id: 'w_3', petId: 'pet_mochi', date: getLocalDateStr(-18), weight: 4.32, condition: 'Ideal', note: 'Sehat & aktif bermain', loggedBy: 'Saya' },
+          { id: 'w_4', petId: 'pet_mochi', date: getLocalDateStr(-2), weight: 4.28, condition: 'Ideal', note: 'Stabil pasca ganti dry food salmon', loggedBy: 'Saya' },
+
+          { id: 'w_5', petId: 'pet_boba', date: getLocalDateStr(-70), weight: 5.45, condition: 'Ideal', note: 'Kontrol rutin', loggedBy: 'Saya' },
+          { id: 'w_6', petId: 'pet_boba', date: getLocalDateStr(-40), weight: 5.65, condition: 'Ideal', note: 'Otot bagus, rutin jalan sore', loggedBy: 'Pasangan' },
+          { id: 'w_7', petId: 'pet_boba', date: getLocalDateStr(-15), weight: 5.80, condition: 'Ideal', note: 'Timbang sebelum grooming', loggedBy: 'Pasangan' },
+          { id: 'w_8', petId: 'pet_boba', date: getLocalDateStr(-1), weight: 5.85, condition: 'Ideal', note: 'Berat ideal untuk Toy Poodle', loggedBy: 'Saya' },
+        ],
+        vaccines: [
+          {
+            id: 'vac_1',
+            petId: 'pet_mochi',
+            name: 'F4 / Tetracat (Booster Tahunan)',
+            date: getLocalDateStr(-353),
+            nextDate: getLocalDateStr(12),
+            clinic: 'Klinik Hewan Sehat Satwa',
+            status: 'Terjadwal',
+            note: 'Siapkan buku vaksin sebelum ke klinik',
+            loggedBy: 'Saya'
+          },
+          {
+            id: 'vac_2',
+            petId: 'pet_mochi',
+            name: 'Rabies',
+            date: getLocalDateStr(-120),
+            nextDate: getLocalDateStr(245),
+            clinic: 'Klinik Hewan Sehat Satwa',
+            status: 'Selesai',
+            note: 'Tidak ada efek samping demam',
+            loggedBy: 'Saya'
+          },
+          {
+            id: 'vac_3',
+            petId: 'pet_boba',
+            name: 'Rabies Tahunan',
+            date: getLocalDateStr(-346),
+            nextDate: getLocalDateStr(19),
+            clinic: 'PawCare Pet Clinic',
+            status: 'Terjadwal',
+            note: 'Jadwal pagi jam 10.00 dengan drh. Ardi',
+            loggedBy: 'Pasangan'
+          },
+          {
+            id: 'vac_4',
+            petId: 'pet_boba',
+            name: 'DHPPiL',
+            date: getLocalDateStr(-95),
+            nextDate: getLocalDateStr(270),
+            clinic: 'PawCare Pet Clinic',
+            status: 'Selesai',
+            note: 'Vaksin lengkap tahunan selesai',
+            loggedBy: 'Saya'
+          }
+        ],
+        dewormings: [
+          {
+            id: 'dew_1',
+            petId: 'pet_mochi',
+            type: 'Obat Cacing',
+            brand: 'Drontal Cat (1 tablet)',
+            date: getLocalDateStr(-66),
+            nextDate: getLocalDateStr(24),
+            status: 'Terjadwal',
+            note: 'Diberikan setelah makan malam',
+            loggedBy: 'Saya'
+          },
+          {
+            id: 'dew_2',
+            petId: 'pet_mochi',
+            type: 'Tetes Kutu & Jamur',
+            brand: 'Revolution Cat',
+            date: getLocalDateStr(-12),
+            nextDate: getLocalDateStr(18),
+            status: 'Terjadwal',
+            note: 'Tetes di tengkuk belakang kepala',
+            loggedBy: 'Pasangan'
+          },
+          {
+            id: 'dew_3',
+            petId: 'pet_boba',
+            type: 'Obat Cacing & Kutu',
+            brand: 'NexGard Spectra',
+            date: getLocalDateStr(-25),
+            nextDate: getLocalDateStr(5),
+            status: 'Terjadwal',
+            note: 'Tablet kunyah rasa daging, habis dimakan',
+            loggedBy: 'Saya'
+          }
+        ],
+        symptoms: [
+          {
+            id: 'sym_1',
+            petId: 'pet_mochi',
+            date: getLocalDateStr(-1),
+            tags: ['Nafsu Makan Turun'],
+            severity: 'Ringan',
+            note: 'Makan pagi tersisa setengah porsi, sudah diberi vitamin Nutri-Plus Gel.',
+            status: 'Masih Dipantau',
+            loggedBy: 'Saya'
+          },
+          {
+            id: 'sym_2',
+            petId: 'pet_mochi',
+            date: getLocalDateStr(-21),
+            tags: ['Muntah'],
+            severity: 'Ringan',
+            note: 'Muntah hairball 1x, sudah diberi pasta hairball & kembali aktif.',
+            status: 'Sudah Sembuh',
+            loggedBy: 'Pasangan'
+          },
+          {
+            id: 'sym_3',
+            petId: 'pet_boba',
+            date: getLocalDateStr(-14),
+            tags: ['Gatal / Jamur'],
+            severity: 'Sedang',
+            note: 'Telinga kiri agak merah pasca grooming, dibersihkan cairan pembersih telinga vet.',
+            status: 'Sudah Sembuh',
+            loggedBy: 'Pasangan'
+          }
+        ],
+        expenses: [
+          { id: 'exp_1', petId: 'pet_mochi', date: `${currentMonthPrefix}-03`, category: 'Pakan & Snack', amount: 285000, note: 'Dry food salmon 2kg + creamy treats', loggedBy: 'Saya' },
+          { id: 'exp_2', petId: 'pet_mochi', date: `${currentMonthPrefix}-08`, category: 'Grooming & Pasir', amount: 135000, note: 'Pasir tofu wangi green tea 2 kantong', loggedBy: 'Pasangan' },
+          { id: 'exp_3', petId: 'pet_boba', date: `${currentMonthPrefix}-12`, category: 'Grooming & Pasir', amount: 180000, note: 'Full grooming + potong kuku + bersihkan telinga', loggedBy: 'Pasangan' },
+          { id: 'exp_4', petId: 'pet_boba', date: `${currentMonthPrefix}-16`, category: 'Pakan & Snack', amount: 310000, note: 'Kibble Poodle 2.5kg + dental chew', loggedBy: 'Saya' },
+          { id: 'exp_5', petId: 'pet_mochi', date: `${currentMonthPrefix}-20`, category: 'Vaksin & Vitamin', amount: 145000, note: 'Nutri-Plus Gel & pasta hairball', loggedBy: 'Saya' },
+          { id: 'exp_6', petId: 'pet_boba', date: `${currentMonthPrefix}-24`, category: 'Mainan & Perlengkapan', amount: 95000, note: 'Bola karet gigit & harness jalan', loggedBy: 'Pasangan' },
+          { id: 'exp_7', petId: 'pet_mochi', date: `${prevMonthPrefix}-15`, category: 'Vet & Obat', amount: 220000, note: 'Konsultasi ringan & obat tetes telinga', loggedBy: 'Saya' },
+        ]
+      };
+    }
+
+    let state = loadState();
+    let confirmCallback = null;
+    let selectedWeightChartIdx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        const normalizedCaregivers = normalizeCaregiversList(parsed.caregivers);
+        const validActive = normalizedCaregivers.some(c => c.name === parsed.activeCaregiver)
+          ? parsed.activeCaregiver
+          : normalizedCaregivers[0].name;
+
+        const normalizedExpenses = (Array.isArray(parsed.expenses) ? parsed.expenses : def.expenses).map(e => ({
+          ...e,
+          category: normalizeExpenseCategory(e.category)
+        }));
+
+        return {
+          ...def,
+          ...parsed,
+          pets: Array.isArray(parsed.pets) ? parsed.pets : def.pets,
+          weights: Array.isArray(parsed.weights) ? parsed.weights : def.weights,
+          vaccines: Array.isArray(parsed.vaccines) ? parsed.vaccines : def.vaccines,
+          dewormings: Array.isArray(parsed.dewormings) ? parsed.dewormings : def.dewormings,
+          symptoms: Array.isArray(parsed.symptoms) ? parsed.symptoms : def.symptoms,
+          expenses: normalizedExpenses,
+          caregivers: normalizedCaregivers,
+          activeCaregiver: validActive,
+          monthlyBudget: Number(parsed.monthlyBudget) > 0 ? Number(parsed.monthlyBudget) : def.monthlyBudget,
+          expenseCatFilter: parsed.expenseCatFilter || 'ALL'
+        };
+      } catch (e) {
+        console.error('Gagal memuat state:', e);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Memori browser penuh, coba kompres/hapus foto lama', '⚠️');
+      }
+    }
+
+    /*************************************************************************
+     * 3. PWA ICON DINAMIS & TOAST / CONFIRMATION HELPERS
+     *************************************************************************/
+    function initDynamicPwaAssets() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#4A7C6F';
+          ctx.beginPath();
+          ctx.roundRect(0, 0, 180, 180, 40);
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          // Main pad
+          ctx.beginPath();
+          ctx.ellipse(90, 114, 34, 26, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // 4 toes
+          const toes = [
+            { x: 52, y: 78, rx: 13, ry: 17, rot: -0.3 },
+            { x: 77, y: 60, rx: 13, ry: 18, rot: -0.1 },
+            { x: 103, y: 60, rx: 13, ry: 18, rot: 0.1 },
+            { x: 128, y: 78, rx: 13, ry: 17, rot: 0.3 },
+          ];
+          toes.forEach(t => {
+            ctx.beginPath();
+            ctx.ellipse(t.x, t.y, t.rx, t.ry, t.rot, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          const iconUrl = canvas.toDataURL('image/png');
+          const appleLink = document.createElement('link');
+          appleLink.rel = 'apple-touch-icon';
+          appleLink.href = iconUrl;
+          document.head.appendChild(appleLink);
+
+          const manifestObj = {
+            name: 'AnabulKu — Kesehatan & Keuangan Anabul',
+            short_name: 'AnabulKu',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#F6F8F6',
+            theme_color: '#4A7C6F',
+            icons: [{ src: iconUrl, sizes: '180x180', type: 'image/png' }]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(manifestLink);
+        }
+      } catch (err) {
+        // Ignore if sandbox restricts blob URLs
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(text, icon = '✓') {
+      const el = document.getElementById('toastEl');
+      document.getElementById('toastText').textContent = text;
+      document.getElementById('toastIcon').textContent = icon;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    function openConfirm(title, message, okText, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('confirmOkBtn').textContent = okText || 'Ya, Lanjutkan';
+      confirmCallback = onConfirm;
+      document.getElementById('confirmBackdrop').classList.add('open');
+    }
+
+    function closeConfirm(confirmed) {
+      document.getElementById('confirmBackdrop').classList.remove('open');
+      if (confirmed && typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      confirmCallback = null;
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'modalBackdrop') {
+        closeModal();
+      }
+    }
+
+    function copyTextSafe(text, successMsg = 'Berhasil disalin ke clipboard') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg, '📋');
+      } catch (e) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg, '📋')).catch(() => {});
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 4. HELPER DATA ANABUL & RINGKASAN
+     *************************************************************************/
+    function getPetById(id) {
+      return state.pets.find(p => p.id === id) || null;
+    }
+
+    function getActivePet() {
+      if (state.selectedPetId === 'ALL') return null;
+      return getPetById(state.selectedPetId) || null;
+    }
+
+    function getLatestWeight(petId) {
+      const list = state.weights
+        .filter(w => w.petId === petId)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      return list.length ? list[list.length - 1] : null;
+    }
+
+    function getLastDoneVaccine(petId) {
+      const list = state.vaccines
+        .filter(v => v.petId === petId && v.status === 'Selesai')
+        .sort((a, b) => b.date.localeCompare(a.date));
+      return list[0] || null;
+    }
+
+    function getNextScheduledVaccine(petId) {
+      const list = state.vaccines
+        .filter(v => v.petId === petId && v.status !== 'Selesai' && v.nextDate)
+        .sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+      return list[0] || null;
+    }
+
+    function getLastAndNextDeworming(petId) {
+      const all = state.dewormings
+        .filter(d => d.petId === petId)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      const upcoming = state.dewormings
+        .filter(d => d.petId === petId && d.status !== 'Selesai' && d.nextDate)
+        .sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+      return { last: all[0] || null, next: upcoming[0] || null };
+    }
+
+    /**
+     * Kompresi foto via HTML5 Canvas ke ukuran ringan (~320px, JPEG 0.78)
+     */
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        try {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxDim = 320;
+              let w = img.width;
+              let h = img.height;
+              if (w > h && w > maxDim) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else if (h >= w && h > maxDim) {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressed = canvas.toDataURL('image/jpeg', 0.78);
+              resolve(compressed);
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    /**
+     * Reusable Komponen Date Picker + Pintasan "Hari Ini" & "Kemarin" + Lencana Hari & Tanggal Lengkap
+     */
+    function renderDatePickerField(inputId, initialDateStr, labelText = 'Tanggal Pencatatan') {
+      const val = initialDateStr || getLocalDateStr(0);
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[12px] font-semibold text-ink-main">${labelText}</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setQuickDate('${inputId}', 0)" class="px-2.5 py-1 rounded-lg bg-sage-tint text-sage-teal text-[11px] font-semibold active:scale-95">Hari Ini</button>
+              <button type="button" onclick="setQuickDate('${inputId}', -1)" class="px-2.5 py-1 rounded-lg bg-oat border border-sage-border text-ink-muted text-[11px] font-semibold active:scale-95">Kemarin</button>
+            </div>
+          </div>
+          <input type="date" id="${inputId}" value="${val}" onchange="updateDateBadge('${inputId}')" class="calm-input font-medium" />
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sage-tint/70 text-sage-dark text-[11px] font-semibold">
+            <span>📅</span>
+            <span id="${inputId}_badge">Hari: ${formatIndoFull(val)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function setQuickDate(inputId, offsetDays) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.value = getLocalDateStr(offsetDays);
+      updateDateBadge(inputId);
+    }
+
+    function updateDateBadge(inputId) {
+      const el = document.getElementById(inputId);
+      const badge = document.getElementById(`${inputId}_badge`);
+      if (el && badge) {
+        badge.textContent = `Hari: ${formatIndoFull(el.value)}`;
+      }
+    }
+
+    /*************************************************************************
+     * 5. STRIP PEMILIH ANABUL HORIZONTAL
+     *************************************************************************/
+    function renderPetSelectorStrip(includeAllOption = true) {
+      // Pastikan selectedPetId valid
+      if (state.selectedPetId !== 'ALL' && !getPetById(state.selectedPetId)) {
+        state.selectedPetId = state.pets.length ? state.pets[0].id : 'ALL';
+      }
+
+      const allActive = state.selectedPetId === 'ALL';
+      return `
+        <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1">
+          ${includeAllOption ? `
+            <button onclick="selectPet('ALL')" class="flex flex-col items-center gap-1.5 shrink-0 group">
+              <div class="w-13 h-13 w-[52px] h-[52px] rounded-full flex items-center justify-center text-[18px] transition ${allActive ? 'bg-sage-teal text-white ring-2 ring-sage-teal ring-offset-2 ring-offset-sage-mist shadow-sm' : 'bg-white border border-sage-border text-ink-muted'}">
+                🐾
+              </div>
+              <span class="text-[11px] font-semibold ${allActive ? 'text-sage-teal' : 'text-ink-muted'}">Semua (${state.pets.length})</span>
+            </button>
+          ` : ''}
+
+          ${state.pets.map(pet => {
+            const isSel = state.selectedPetId === pet.id;
+            return `
+              <button onclick="selectPet('${pet.id}')" class="flex flex-col items-center gap-1.5 shrink-0">
+                <div class="rounded-full p-[2px] transition ${isSel ? 'ring-2 ring-sage-teal ring-offset-2 ring-offset-sage-mist' : 'opacity-85'}">
+                  ${getPetAvatarHTML(pet, 'w-[48px] h-[48px]', 'text-xl')}
+                </div>
+                <span class="text-[11px] font-semibold max-w-[64px] truncate ${isSel ? 'text-sage-teal' : 'text-ink-main'}">${escapeHtml(pet.name)}</span>
+              </button>
+            `;
+          }).join('')}
+
+          <button onclick="openPetFormModal()" class="flex flex-col items-center gap-1.5 shrink-0">
+            <div class="w-[52px] h-[52px] rounded-full bg-white border-2 border-dashed border-sage-teal/45 text-sage-teal flex items-center justify-center text-xl font-bold active:scale-95 transition">
+              +
+            </div>
+            <span class="text-[11px] font-semibold text-sage-teal">Tambah</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function selectPet(petId) {
+      state.selectedPetId = petId;
+      selectedWeightChartIdx = null;
+      saveState();
+      renderApp();
+    }
+
+    /*************************************************************************
+     * 6. RENDER VIEW 1: BERANDA (HOME OVERVIEW)
+     *************************************************************************/
+    function renderBeranda() {
+      const pet = getActivePet();
+      const quickTargetPetId = pet ? pet.id : (state.pets[0]?.id || '');
+
+      // Pengeluaran bulan berjalan
+      const curMonth = getLocalDateStr(0).slice(0, 7);
+      const monthExpenses = state.expenses.filter(e =>
+        e.date.startsWith(curMonth) && (pet ? e.petId === pet.id : true)
+      );
+      const monthTotal = monthExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+      // Pengingat jadwal vaksin & obat cacing terdekat
+      const reminders = [];
+      state.vaccines.forEach(v => {
+        if (v.status === 'Selesai' || !v.nextDate) return;
+        if (pet && v.petId !== pet.id) return;
+        const p = getPetById(v.petId);
+        if (!p) return;
+        reminders.push({
+          kind: 'vaksin',
+          id: v.id,
+          petName: p.name,
+          title: `Vaksin ${v.name}`,
+          nextDate: v.nextDate,
+          badge: getCountdownBadge(v.nextDate, false),
+          bg: 'bg-cat-peachBg',
+          text: 'text-cat-peachText',
+          icon: '💉'
+        });
+      });
+
+      state.dewormings.forEach(d => {
+        if (d.status === 'Selesai' || !d.nextDate) return;
+        if (pet && d.petId !== pet.id) return;
+        const p = getPetById(d.petId);
+        if (!p) return;
+        reminders.push({
+          kind: 'cacing',
+          id: d.id,
+          petName: p.name,
+          title: `${d.type} (${d.brand})`,
+          nextDate: d.nextDate,
+          badge: getCountdownBadge(d.nextDate, false),
+          bg: 'bg-cat-lavBg',
+          text: 'text-cat-lavText',
+          icon: '💊'
+        });
+      });
+
+      reminders.sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+
+      // Keluhan yang masih dipantau
+      const activeSymptoms = state.symptoms.filter(s =>
+        s.status === 'Masih Dipantau' && (pet ? s.petId === pet.id : true)
+      );
+
+      return `
+        <!-- Strip Pemilih Anabul -->
+        <section>
+          ${renderPetSelectorStrip(true)}
+        </section>
+
+        <!-- Ringkasan Profil & Kartu Kesehatan Digital -->
+        ${pet ? `
+          <section class="soft-card p-4 bg-gradient-to-br from-white to-oat">
+            <div class="flex items-center gap-3.5">
+              ${getPetAvatarHTML(pet, 'w-16 h-16', 'text-3xl')}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-[17px] font-extrabold text-ink-main truncate">${escapeHtml(pet.name)}</h2>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sage-tint text-sage-teal">${escapeHtml(pet.species)}</span>
+                </div>
+                <p class="text-[12px] text-ink-muted truncate mt-0.5">${escapeHtml(pet.breed || pet.species)} • ${escapeHtml(pet.gender)} • ${calculateAgeLabel(pet.birthDate)}</p>
+                <div class="flex items-center gap-2 mt-2">
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-cat-skyBg text-cat-skyText">
+                    ⚖️ ${getLatestWeight(pet.id) ? getLatestWeight(pet.id).weight.toFixed(2) + ' kg' : 'Belum ditimbang'}
+                  </span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-sage-mist text-ink-muted">
+                    ${escapeHtml(pet.sterile)}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-3.5 pt-3 border-t border-sage-border">
+              <button onclick="openHealthCardModal('${pet.id}')" class="py-2 px-3 rounded-xl bg-sage-teal text-white text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition shadow-2xs">
+                <span>🪪</span>
+                <span>Lihat Kartu Penuh</span>
+              </button>
+              <button onclick="openPetFormModal('${pet.id}')" class="py-2 px-3 rounded-xl bg-oat border border-sage-border text-ink-main text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <span>✎</span>
+                <span>Edit Profil</span>
+              </button>
+            </div>
+          </section>
+        ` : `
+          <!-- Ringkasan Semua Anabul -->
+          <section class="soft-card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-[14px] font-bold text-ink-main">Keluarga Anabul Anda</h2>
+                <p class="text-[11px] text-ink-muted">${state.pets.length} peliharaan terdaftar aktif</p>
+              </div>
+              <button onclick="openPetFormModal()" class="text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-sage-tint text-sage-teal active:scale-95">+ Anabul</button>
+            </div>
+            ${state.pets.length === 0 ? `
+              <div class="text-center py-6 bg-oat rounded-2xl">
+                <p class="text-[13px] font-semibold text-ink-main">Belum ada anabul terdaftar</p>
+                <p class="text-[11px] text-ink-muted mt-1">Ketuk "+ Tambah" untuk mulai mencatat</p>
+              </div>
+            ` : `
+              <div class="space-y-2.5">
+                ${state.pets.map(p => {
+                  const lw = getLatestWeight(p.id);
+                  return `
+                    <div class="flex items-center justify-between p-2.5 rounded-2xl bg-oat/80 border border-sage-border/70">
+                      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="selectPet('${p.id}')">
+                        ${getPetAvatarHTML(p, 'w-11 h-11', 'text-xl')}
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5">
+                            <span class="text-[13px] font-bold text-ink-main truncate">${escapeHtml(p.name)}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white text-ink-muted border border-sage-border">${escapeHtml(p.species)}</span>
+                          </div>
+                          <p class="text-[11px] text-ink-muted truncate">${calculateAgeLabel(p.birthDate)} • ${lw ? lw.weight.toFixed(2) + ' kg' : 'Belum timbang'}</p>
+                        </div>
+                      </div>
+                      <button onclick="openHealthCardModal('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-white border border-sage-border text-sage-teal text-[11px] font-semibold shrink-0 active:scale-95">
+                        🪪 Kartu Penuh
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+        `}
+
+        <!-- 5 Tombol Aksi Cepat (+ Berat, + Vaksin, + Obat Cacing, + Keluhan, + Pengeluaran) -->
+        <section class="soft-card p-3.5 space-y-2">
+          <div class="text-[11px] font-bold text-ink-muted uppercase tracking-wider px-0.5">Catat Cepat Hari Ini</div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button onclick="quickTargetPetIdCheck('berat', '${quickTargetPetId}')" class="py-2.5 px-1 rounded-2xl bg-cat-skyBg/75 text-cat-skyText flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+              <span class="text-base">⚖️</span>
+              <span class="text-[10px] font-bold leading-tight text-center">+ Berat</span>
+            </button>
+            <button onclick="quickTargetPetIdCheck('vaksin', '${quickTargetPetId}')" class="py-2.5 px-1 rounded-2xl bg-cat-peachBg/75 text-cat-peachText flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+              <span class="text-base">💉</span>
+              <span class="text-[10px] font-bold leading-tight text-center">+ Vaksin</span>
+            </button>
+            <button onclick="quickTargetPetIdCheck('cacing', '${quickTargetPetId}')" class="py-2.5 px-1 rounded-2xl bg-cat-lavBg/75 text-cat-lavText flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+              <span class="text-base">💊</span>
+              <span class="text-[10px] font-bold leading-tight text-center">+ Obat</span>
+            </button>
+            <button onclick="quickTargetPetIdCheck('keluhan', '${quickTargetPetId}')" class="py-2.5 px-1 rounded-2xl bg-cat-blushBg/75 text-cat-blushText flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+              <span class="text-base">🩺</span>
+              <span class="text-[10px] font-bold leading-tight text-center">+ Keluhan</span>
+            </button>
+            <button onclick="openExpenseFormModal()" class="py-2.5 px-1 rounded-2xl bg-sage-tint text-sage-teal flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+              <span class="text-base">🧾</span>
+              <span class="text-[10px] font-bold leading-tight text-center">+ Biaya</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Keluhan yang Masih Dipantau (Jika Ada) -->
+        ${activeSymptoms.length > 0 ? `
+          <section class="rounded-[22px] p-4 bg-cat-blushBg/75 border border-cat-blushText/20 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cat-blushText pulse-dot"></span>
+                <h3 class="text-[13px] font-bold text-cat-blushText">Keluhan Masih Dipantau (${activeSymptoms.length})</h3>
+              </div>
+              <button onclick="goToHealthSubTab('keluhan')" class="text-[11px] font-semibold text-cat-blushText underline">Lihat</button>
+            </div>
+            <div class="space-y-2">
+              ${activeSymptoms.map(s => {
+                const p = getPetById(s.petId);
+                return `
+                  <div class="bg-white/95 rounded-2xl p-3 border border-cat-blushText/15 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[12px] font-bold text-ink-main">${p ? escapeHtml(p.name) : 'Anabul'}</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-cat-blushBg text-cat-blushText font-semibold">${escapeHtml(s.severity)}</span>
+                      </div>
+                      <p class="text-[12px] font-medium text-ink-main mt-1">${s.tags.map(escapeHtml).join(', ')}</p>
+                      <p class="text-[11px] text-ink-muted mt-0.5">${formatIndoShort(s.date)}</p>
+                    </div>
+                    <button onclick="toggleSymptomStatus('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-sage-tint text-sage-teal text-[11px] font-semibold shrink-0 active:scale-95">
+                      ✓ Tandai Sembuh
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        ` : ''}
+
+        <!-- Pengingat Jadwal Vaksin & Obat Cacing Terdekat -->
+        <section class="soft-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-[14px] font-bold text-ink-main">Pengingat Kesehatan Terdekat</h3>
+              <p class="text-[11px] text-ink-muted">Jadwal vaksin &amp; obat cacing berikutnya</p>
+            </div>
+            <button onclick="switchTab('kesehatan')" class="text-[11px] font-semibold text-sage-teal">Semua →</button>
+          </div>
+          ${reminders.length === 0 ? `
+            <div class="text-center py-4 bg-oat rounded-2xl text-[12px] text-ink-muted">
+              Semua jadwal vaksin &amp; obat cacing sudah beres! 🎉
+            </div>
+          ` : `
+            <div class="space-y-2">
+              ${reminders.slice(0, 4).map(r => `
+                <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-oat/75 border border-sage-border/70">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl ${r.bg} ${r.text} flex items-center justify-center text-base shrink-0">${r.icon}</div>
+                    <div class="min-w-0">
+                      <div class="text-[12px] font-bold text-ink-main truncate">${escapeHtml(r.petName)} • ${escapeHtml(r.title)}</div>
+                      <div class="text-[11px] text-ink-muted">${formatIndoShort(r.nextDate)}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[10px] font-semibold px-2 py-1 rounded-full ${r.badge.cls}">${r.badge.text}</span>
+                    <button onclick="${r.kind === 'vaksin' ? `markVaccineDone('${r.id}')` : `markDewormingDone('${r.id}')`}" class="w-7 h-7 rounded-full bg-white border border-sage-border text-sage-teal flex items-center justify-center text-xs font-bold active:scale-90" title="Tandai Selesai">✓</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+
+        <!-- Ringkasan Pengeluaran Bulan Ini (Gaya Celenganku) -->
+        <section class="soft-card p-4 bg-gradient-to-br from-[#4A7C6F] to-[#3A6358] text-white border-none">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-white/80 font-semibold">Pengeluaran ${BULAN_ID[Number(curMonth.split('-')[1]) - 1]} ${curMonth.split('-')[0]}</span>
+              <div class="text-[24px] font-extrabold tracking-tight mt-0.5">${formatRupiah(monthTotal)}</div>
+              <p class="text-[11px] text-white/80 mt-0.5">${monthExpenses.length} transaksi tercatat ${pet ? `untuk ${escapeHtml(pet.name)}` : 'semua anabul'}</p>
+            </div>
+            <button onclick="switchTab('pengeluaran')" class="px-3 py-2 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold backdrop-blur-xs active:scale-95 transition">
+              Rincian →
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function quickTargetPetIdCheck(kind, petId) {
+      if (!petId || !state.pets.length) {
+        openPetFormModal();
+        return;
+      }
+      if (kind === 'berat') openWeightFormModal(petId);
+      else if (kind === 'vaksin') openVaccineFormModal(petId);
+      else if (kind === 'cacing') openDewormingFormModal(petId);
+      else if (kind === 'keluhan') openSymptomFormModal(petId);
+    }
+
+    /*************************************************************************
+     * 7. RENDER VIEW 2: PEMANTAUAN KESEHATAN LENGKAP
+     *************************************************************************/
+    function renderKesehatan() {
+      // Pastikan pada tab kesehatan ada anabul yang dipilih (atau default ke anabul pertama jika ada)
+      if (state.selectedPetId === 'ALL' && state.pets.length > 0) {
+        state.selectedPetId = state.pets[0].id;
+        saveState();
+      }
+      const pet = getActivePet();
+
+      if (!pet) {
+        return `
+          <div class="soft-card p-6 text-center space-y-3 mt-4">
+            <div class="text-4xl">🐾</div>
+            <h3 class="text-[15px] font-bold text-ink-main">Belum Ada Profil Anabul</h3>
+            <p class="text-[12px] text-ink-muted">Tambahkan profil anabul pertama Anda untuk mulai memantau berat badan, vaksin, obat cacing, dan keluhan.</p>
+            <button onclick="openPetFormModal()" class="px-4 py-2.5 rounded-2xl bg-sage-teal text-white text-[13px] font-semibold">+ Tambah Anabul</button>
+          </div>
+        `;
+      }
+
+      const subTabs = [
+        { id: 'berat', label: 'Berat Badan', icon: '⚖️', activeCls: 'bg-cat-skyBg text-cat-skyText border-cat-skyText/30' },
+        { id: 'vaksin', label: 'Vaksin', icon: '💉', activeCls: 'bg-cat-peachBg text-cat-peachText border-cat-peachText/30' },
+        { id: 'cacing', label: 'Obat Cacing', icon: '💊', activeCls: 'bg-cat-lavBg text-cat-lavText border-cat-lavText/30' },
+        { id: 'keluhan', label: 'Keluhan', icon: '🩺', activeCls: 'bg-cat-blushBg text-cat-blushText border-cat-blushText/30' },
+      ];
+
+      let moduleHTML = '';
+      if (state.healthSubTab === 'berat') moduleHTML = renderWeightModule(pet);
+      else if (state.healthSubTab === 'vaksin') moduleHTML = renderVaccineModule(pet);
+      else if (state.healthSubTab === 'cacing') moduleHTML = renderDewormingModule(pet);
+      else if (state.healthSubTab === 'keluhan') moduleHTML = renderSymptomModule(pet);
+
+      return `
+        <!-- Strip Pemilih Anabul -->
+        <section>
+          ${renderPetSelectorStrip(false)}
+        </section>
+
+        <!-- Banner Kartu Kesehatan Digital -->
+        <section class="soft-card px-4 py-3 flex items-center justify-between bg-oat/90">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${getPetAvatarHTML(pet, 'w-10 h-10', 'text-lg')}
+            <div class="min-w-0">
+              <div class="text-[13px] font-bold text-ink-main truncate">${escapeHtml(pet.name)}</div>
+              <div class="text-[11px] text-ink-muted truncate">${escapeHtml(pet.breed || pet.species)} • ${calculateAgeLabel(pet.birthDate)}</div>
+            </div>
+          </div>
+          <button onclick="openHealthCardModal('${pet.id}')" class="px-3 py-1.5 rounded-xl bg-sage-teal text-white text-[11px] font-semibold shrink-0 active:scale-95 transition">
+            🪪 Kartu Kesehatan
+          </button>
+        </section>
+
+        <!-- 4 Sub-Tab Modul Kesehatan -->
+        <section class="grid grid-cols-4 gap-1.5">
+          ${subTabs.map(t => {
+            const isActive = state.healthSubTab === t.id;
+            return `
+              <button onclick="setHealthSubTab('${t.id}')" class="py-2 px-1 rounded-2xl border text-center transition active:scale-95 ${isActive ? t.activeCls + ' font-bold shadow-2xs' : 'bg-white border-sage-border text-ink-muted font-medium'}">
+                <div class="text-sm mb-0.5">${t.icon}</div>
+                <div class="text-[10px] leading-tight">${t.label}</div>
+              </button>
+            `;
+          }).join('')}
+        </section>
+
+        <!-- Konten Modul Aktif -->
+        <section class="space-y-3">
+          ${moduleHTML}
+        </section>
+      `;
+    }
+
+    function setHealthSubTab(tab) {
+      state.healthSubTab = tab;
+      selectedWeightChartIdx = null;
+      saveState();
+      renderApp();
+    }
+
+    function goToHealthSubTab(tab) {
+      state.activeTab = 'kesehatan';
+      state.healthSubTab = tab;
+      saveState();
+      renderApp();
+    }
+
+    /* 7A. MODUL BERAT BADAN + GRAFIK SVG INTERAKTIF */
+    function renderWeightModule(pet) {
+      const records = state.weights
+        .filter(w => w.petId === pet.id)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const latest = records.length ? records[records.length - 1] : null;
+      const prev = records.length >= 2 ? records[records.length - 2] : null;
+      const diff = latest && prev ? +(latest.weight - prev.weight).toFixed(2) : 0;
+
+      // SVG Line Chart Builder
+      let chartSVG = '';
+      if (records.length >= 1) {
+        const W = 340;
+        const H = 155;
+        const padL = 36;
+        const padR = 18;
+        const padT = 18;
+        const padB = 28;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const vals = records.map(r => r.weight);
+        let minV = Math.min(...vals);
+        let maxV = Math.max(...vals);
+        if (maxV - minV < 0.2) {
+          minV = Math.max(0, minV - 0.15);
+          maxV = maxV + 0.15;
+        } else {
+          const margin = (maxV - minV) * 0.18;
+          minV = Math.max(0, minV - margin);
+          maxV = maxV + margin;
+        }
+
+        const points = records.map((r, idx) => {
+          const x = records.length === 1
+            ? padL + plotW / 2
+            : padL + (idx / (records.length - 1)) * plotW;
+          const y = padT + plotH - ((r.weight - minV) / (maxV - minV)) * plotH;
+          return { x: +x.toFixed(1), y: +y.toFixed(1), rec: r, idx };
+        });
+
+        const activeIdx = (selectedWeightChartIdx !== null && points[selectedWeightChartIdx])
+          ? selectedWeightChartIdx
+          : points.length - 1;
+        const activePt = points[activeIdx];
+        const prevPt = activeIdx > 0 ? points[activeIdx - 1] : null;
+        const ptDelta = prevPt ? +(activePt.rec.weight - prevPt.rec.weight).toFixed(2) : null;
+
+        const polylineStr = points.map(p => `${p.x},${p.y}`).join(' ');
+        const areaStr = points.length > 1
+          ? `M ${points[0].x},${padT + plotH} L ${points.map(p => `${p.x},${p.y}`).join(' L ')} L ${points[points.length - 1].x},${padT + plotH} Z`
+          : '';
+
+        chartSVG = `
+          <div class="soft-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-semibold text-cat-skyText bg-cat-skyBg px-2.5 py-0.5 rounded-full">Grafik Tren Berat Badan</span>
+                <div class="text-[11px] text-ink-muted mt-1">Ketuk titik grafik untuk melihat detail</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[16px] font-extrabold text-ink-main">${activePt.rec.weight.toFixed(2)} kg</div>
+                <div class="text-[10px] font-semibold ${ptDelta === null ? 'text-ink-muted' : ptDelta > 0 ? 'text-sage-teal' : ptDelta < 0 ? 'text-cat-peachText' : 'text-ink-muted'}">
+                  ${ptDelta === null ? 'Timbangan awal' : (ptDelta > 0 ? `+${ptDelta} kg` : ptDelta < 0 ? `${ptDelta} kg` : 'Stabil (0 kg)')}
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-oat/60 rounded-2xl p-2 border border-sage-border/70">
+              <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto overflow-visible">
+                <defs>
+                  <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3A6E8C" stop-opacity="0.24" />
+                    <stop offset="100%" stop-color="#3A6E8C" stop-opacity="0.01" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Horizontal grid lines -->
+                ${[0, 0.5, 1].map(t => {
+                  const gy = +(padT + plotH * t).toFixed(1);
+                  const gVal = (maxV - (maxV - minV) * t).toFixed(2);
+                  return `
+                    <line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#DCE5DF" stroke-dasharray="3,3" stroke-width="1" />
+                    <text x="${padL - 6}" y="${gy + 3}" text-anchor="end" font-size="9" fill="#667872">${gVal}</text>
+                  `;
+                }).join('')}
+
+                <!-- Area & Line -->
+                ${areaStr ? `<path d="${areaStr}" fill="url(#weightAreaGrad)" />` : ''}
+                ${points.length > 1 ? `<polyline fill="none" stroke="#3A6E8C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${polylineStr}" />` : ''}
+
+                <!-- Data Points -->
+                ${points.map(p => {
+                  const isSel = p.idx === activeIdx;
+                  const shortD = p.rec.date.slice(5).split('-').reverse().join('/');
+                  return `
+                    <g class="cursor-pointer" onclick="selectWeightChartPoint(${p.idx})">
+                      <circle cx="${p.x}" cy="${p.y}" r="14" fill="transparent" />
+                      ${isSel ? `<circle cx="${p.x}" cy="${p.y}" r="8" fill="#3A6E8C" fill-opacity="0.18" />` : ''}
+                      <circle cx="${p.x}" cy="${p.y}" r="${isSel ? 5 : 3.8}" fill="${isSel ? '#3A6E8C' : '#FFFFFF'}" stroke="#3A6E8C" stroke-width="2.2" />
+                      <text x="${p.x}" y="${H - 7}" text-anchor="middle" font-size="9" font-weight="${isSel ? '700' : '500'}" fill="${isSel ? '#24312D' : '#667872'}">${shortD}</text>
+                    </g>
+                  `;
+                }).join('')}
+              </svg>
+              <div class="text-center text-[11px] text-ink-muted pt-1 border-t border-sage-border/60">
+                📅 ${formatIndoFull(activePt.rec.date)} • Kondisi: <strong class="text-ink-main">${escapeHtml(activePt.rec.condition)}</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const descRecords = [...records].reverse();
+
+      return `
+        <!-- Header Kartu Berat Badan -->
+        <div class="soft-card p-4 bg-cat-skyBg/55 border-cat-skyText/20 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-semibold text-cat-skyText">Berat Terakhir ${escapeHtml(pet.name)}</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span class="text-[24px] font-extrabold text-ink-main">${latest ? latest.weight.toFixed(2) + ' kg' : '-'}</span>
+              ${prev ? `
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${diff > 0 ? 'bg-sage-tint text-sage-teal' : diff < 0 ? 'bg-cat-peachBg text-cat-peachText' : 'bg-white text-ink-muted'}">
+                  ${diff > 0 ? `+${diff} kg` : diff < 0 ? `${diff} kg` : 'Stabil'}
+                </span>
+              ` : ''}
+            </div>
+          </div>
+          <button onclick="openWeightFormModal('${pet.id}')" class="px-3.5 py-2.5 rounded-2xl bg-cat-skyText text-white text-[12px] font-semibold shadow-2xs active:scale-95 transition">
+            + Timbang
+          </button>
+        </div>
+
+        ${chartSVG}
+
+        <!-- Riwayat Timbangan -->
+        <div class="soft-card p-4 space-y-2.5">
+          <h4 class="text-[13px] font-bold text-ink-main">Riwayat Timbangan (${descRecords.length})</h4>
+          ${descRecords.length === 0 ? `
+            <p class="text-[12px] text-ink-muted text-center py-4">Belum ada catatan berat badan untuk ${escapeHtml(pet.name)}.</p>
+          ` : `
+            <div class="space-y-2">
+              ${descRecords.map((item, idx) => {
+                const older = descRecords[idx + 1];
+                const dVal = older ? +(item.weight - older.weight).toFixed(2) : null;
+                return `
+                  <div class="p-3 rounded-2xl bg-oat/75 border border-sage-border/70 flex items-start justify-between gap-2">
+                    <div class="space-y-0.5">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[14px] font-extrabold text-ink-main">${item.weight.toFixed(2)} kg</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cat-skyBg text-cat-skyText">${escapeHtml(item.condition)}</span>
+                        ${dVal !== null ? `
+                          <span class="text-[10px] font-semibold ${dVal > 0 ? 'text-sage-teal' : dVal < 0 ? 'text-cat-peachText' : 'text-ink-muted'}">
+                            (${dVal > 0 ? `+${dVal}` : dVal} kg)
+                          </span>
+                        ` : ''}
+                      </div>
+                      <div class="text-[11px] text-ink-muted">📅 ${formatIndoFull(item.date)}</div>
+                      ${item.note ? `<p class="text-[11px] text-ink-main/85 mt-1">${escapeHtml(item.note)}</p>` : ''}
+                      <div class="text-[10px] text-ink-soft pt-0.5">Dicatat oleh: ${escapeHtml(item.loggedBy || 'Saya')}</div>
+                    </div>
+                    <button onclick="deleteHealthRecord('weights', '${item.id}')" class="text-ink-soft hover:text-cat-blushText text-xs p-1.5" title="Hapus">🗑️</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function selectWeightChartPoint(idx) {
+      selectedWeightChartIdx = idx;
+      renderApp();
+    }
+
+    /* 7B. MODUL JADWAL VAKSIN */
+    function renderVaccineModule(pet) {
+      const list = state.vaccines
+        .filter(v => v.petId === pet.id)
+        .sort((a, b) => {
+          if (a.status !== b.status) return a.status === 'Selesai' ? 1 : -1;
+          return (a.nextDate || a.date).localeCompare(b.nextDate || b.date);
+        });
+
+      return `
+        <div class="soft-card p-4 bg-cat-peachBg/60 border-cat-peachText/20 flex items-center justify-between">
+          <div>
+            <h3 class="text-[14px] font-bold text-ink-main">Jadwal &amp; Riwayat Vaksin</h3>
+            <p class="text-[11px] text-ink-muted">Pantau imunisasi &amp; booster ${escapeHtml(pet.name)}</p>
+          </div>
+          <button onclick="openVaccineFormModal('${pet.id}')" class="px-3.5 py-2.5 rounded-2xl bg-cat-peachText text-white text-[12px] font-semibold shadow-2xs active:scale-95 transition">
+            + Vaksin
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          ${list.length === 0 ? `
+            <div class="soft-card p-6 text-center text-[12px] text-ink-muted">
+              Belum ada jadwal vaksin untuk ${escapeHtml(pet.name)}.
+            </div>
+          ` : list.map(v => {
+            const isDone = v.status === 'Selesai';
+            const badge = getCountdownBadge(v.nextDate, isDone);
+            return `
+              <div class="soft-card p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${badge.cls}">${badge.text}</span>
+                    <h4 class="text-[14px] font-bold text-ink-main mt-1.5">${escapeHtml(v.name)}</h4>
+                    ${v.clinic ? `<p class="text-[11px] text-ink-muted mt-0.5">🏥 ${escapeHtml(v.clinic)}</p>` : ''}
+                  </div>
+                  <button onclick="deleteHealthRecord('vaccines', '${v.id}')" class="text-ink-soft hover:text-cat-blushText text-xs p-1">🗑️</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 p-2.5 rounded-2xl bg-oat text-[11px]">
+                  <div>
+                    <span class="text-ink-muted block">Tanggal Vaksin:</span>
+                    <strong class="text-ink-main">${formatIndoShort(v.date)}</strong>
+                  </div>
+                  <div>
+                    <span class="text-ink-muted block">Jadwal Berikutnya:</span>
+                    <strong class="text-cat-peachText">${v.nextDate ? formatIndoShort(v.nextDate) : '-'}</strong>
+                  </div>
+                </div>
+
+                ${v.note ? `<p class="text-[11px] text-ink-muted">📝 ${escapeHtml(v.note)}</p>` : ''}
+
+                <div class="flex items-center justify-between pt-1 border-t border-sage-border/60">
+                  <span class="text-[10px] text-ink-soft">Dicatat oleh: ${escapeHtml(v.loggedBy || 'Saya')}</span>
+                  ${!isDone ? `
+                    <button onclick="markVaccineDone('${v.id}')" class="px-3 py-1.5 rounded-xl bg-sage-teal text-white text-[11px] font-semibold active:scale-95 transition">
+                      ✓ Tandai Selesai
+                    </button>
+                  ` : `
+                    <span class="text-[11px] font-semibold text-sage-teal">✓ Terlaksana</span>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* 7C. MODUL OBAT CACING & KUTU */
+    function renderDewormingModule(pet) {
+      const list = state.dewormings
+        .filter(d => d.petId === pet.id)
+        .sort((a, b) => {
+          if (a.status !== b.status) return a.status === 'Selesai' ? 1 : -1;
+          return (a.nextDate || a.date).localeCompare(b.nextDate || b.date);
+        });
+
+      return `
+        <div class="soft-card p-4 bg-cat-lavBg/70 border-cat-lavText/20 flex items-center justify-between">
+          <div>
+            <h3 class="text-[14px] font-bold text-ink-main">Obat Cacing, Kutu &amp; Vitamin</h3>
+            <p class="text-[11px] text-ink-muted">Pengingat rutin bulanan / 3 bulanan</p>
+          </div>
+          <button onclick="openDewormingFormModal('${pet.id}')" class="px-3.5 py-2.5 rounded-2xl bg-cat-lavText text-white text-[12px] font-semibold shadow-2xs active:scale-95 transition">
+            + Catat Obat
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          ${list.length === 0 ? `
+            <div class="soft-card p-6 text-center text-[12px] text-ink-muted">
+              Belum ada catatan obat cacing atau kutu untuk ${escapeHtml(pet.name)}.
+            </div>
+          ` : list.map(d => {
+            const isDone = d.status === 'Selesai';
+            const badge = getCountdownBadge(d.nextDate, isDone);
+            return `
+              <div class="soft-card p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${badge.cls}">${badge.text}</span>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cat-lavBg text-cat-lavText">${escapeHtml(d.type)}</span>
+                    </div>
+                    <h4 class="text-[14px] font-bold text-ink-main mt-1.5">${escapeHtml(d.brand)}</h4>
+                  </div>
+                  <button onclick="deleteHealthRecord('dewormings', '${d.id}')" class="text-ink-soft hover:text-cat-blushText text-xs p-1">🗑️</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 p-2.5 rounded-2xl bg-oat text-[11px]">
+                  <div>
+                    <span class="text-ink-muted block">Diberikan Tanggal:</span>
+                    <strong class="text-ink-main">${formatIndoShort(d.date)}</strong>
+                  </div>
+                  <div>
+                    <span class="text-ink-muted block">Jadwal Berikutnya:</span>
+                    <strong class="text-cat-lavText">${d.nextDate ? formatIndoShort(d.nextDate) : '-'}</strong>
+                  </div>
+                </div>
+
+                ${d.note ? `<p class="text-[11px] text-ink-muted">📝 ${escapeHtml(d.note)}</p>` : ''}
+
+                <div class="flex items-center justify-between pt-1 border-t border-sage-border/60">
+                  <span class="text-[10px] text-ink-soft">Dicatat oleh: ${escapeHtml(d.loggedBy || 'Saya')}</span>
+                  ${!isDone ? `
+                    <button onclick="markDewormingDone('${d.id}')" class="px-3 py-1.5 rounded-xl bg-sage-teal text-white text-[11px] font-semibold active:scale-95 transition">
+                      ✓ Tandai Selesai
+                    </button>
+                  ` : `
+                    <span class="text-[11px] font-semibold text-sage-teal">✓ Selesai</span>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* 7D. MODUL KELUHAN & GEJALA */
+    function renderSymptomModule(pet) {
+      const list = state.symptoms
+        .filter(s => s.petId === pet.id)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      return `
+        <div class="soft-card p-4 bg-cat-blushBg/60 border-cat-blushText/20 flex items-center justify-between">
+          <div>
+            <h3 class="text-[14px] font-bold text-ink-main">Catatan Keluhan &amp; Gejala</h3>
+            <p class="text-[11px] text-ink-muted">Pantau perkembangan kondisi ${escapeHtml(pet.name)}</p>
+          </div>
+          <button onclick="openSymptomFormModal('${pet.id}')" class="px-3.5 py-2.5 rounded-2xl bg-cat-blushText text-white text-[12px] font-semibold shadow-2xs active:scale-95 transition">
+            + Keluhan
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          ${list.length === 0 ? `
+            <div class="soft-card p-6 text-center text-[12px] text-ink-muted">
+              Tidak ada catatan keluhan. Semoga ${escapeHtml(pet.name)} selalu sehat! 🌿
+            </div>
+          ` : list.map(s => {
+            const isMonitoring = s.status === 'Masih Dipantau';
+            const sevCls = s.severity === 'Perlu ke Vet'
+              ? 'bg-cat-blushText text-white'
+              : s.severity === 'Sedang'
+                ? 'bg-cat-peachBg text-cat-peachText'
+                : 'bg-oat text-ink-muted border border-sage-border';
+
+            return `
+              <div class="soft-card p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${sevCls}">${escapeHtml(s.severity)}</span>
+                      <span class="text-[11px] text-ink-muted">📅 ${formatIndoFull(s.date)}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      ${s.tags.map(tg => `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-cat-blushBg text-cat-blushText">${escapeHtml(tg)}</span>`).join('')}
+                    </div>
+                  </div>
+                  <button onclick="deleteHealthRecord('symptoms', '${s.id}')" class="text-ink-soft hover:text-cat-blushText text-xs p-1">🗑️</button>
+                </div>
+
+                ${s.note ? `<p class="text-[12px] text-ink-main bg-oat/75 p-2.5 rounded-xl border border-sage-border/60">${escapeHtml(s.note)}</p>` : ''}
+
+                <div class="flex items-center justify-between pt-1 border-t border-sage-border/60">
+                  <span class="text-[10px] text-ink-soft">Dicatat oleh: ${escapeHtml(s.loggedBy || 'Saya')}</span>
+                  <button onclick="toggleSymptomStatus('${s.id}')" class="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition active:scale-95 ${isMonitoring ? 'bg-cat-blushBg text-cat-blushText border border-cat-blushText/30' : 'bg-sage-tint text-sage-teal'}">
+                    <span class="w-2 h-2 rounded-full ${isMonitoring ? 'bg-cat-blushText pulse-dot' : 'bg-sage-teal'}"></span>
+                    <span>${escapeHtml(s.status)}</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 8. RENDER VIEW 3: PENGELUARAN KEPERLUAN ANABUL (GAYA CELENGANKU)
+     *************************************************************************/
+    function renderPengeluaran() {
+      const [yrStr, moStr] = state.expenseMonth.split('-');
+      const monthLabel = `${BULAN_ID[Number(moStr) - 1]} ${yrStr}`;
+
+      const petFilter = state.expensePetFilter;
+      const catFilter = state.expenseCatFilter || 'ALL';
+
+      const allFilteredByPet = state.expenses.filter(e => petFilter === 'ALL' || e.petId === petFilter);
+      const monthItemsByPet = allFilteredByPet.filter(e => e.date.startsWith(state.expenseMonth));
+      const monthItems = monthItemsByPet
+        .filter(e => catFilter === 'ALL' || normalizeExpenseCategory(e.category) === catFilter)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const monthTotal = monthItemsByPet.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const allTimeTotal = allFilteredByPet.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const budget = Number(state.monthlyBudget) || 1500000;
+      const budgetPct = budget > 0 ? Math.min(100, Math.round((monthTotal / budget) * 100)) : 0;
+      const isOverBudget = monthTotal > budget;
+
+      // Breakdown kategori
+      const breakdown = EXPENSE_CATEGORIES.map(cat => {
+        const subTotal = monthItemsByPet
+          .filter(e => normalizeExpenseCategory(e.category) === cat.id)
+          .reduce((s, e) => s + Number(e.amount || 0), 0);
+        const pct = monthTotal > 0 ? Math.round((subTotal / monthTotal) * 100) : 0;
+        return { ...cat, subTotal, pct };
+      }).sort((a, b) => b.subTotal - a.subTotal);
+
+      return `
+        <!-- Pemilih Bulan (< Bulan Tahun >) -->
+        <section class="soft-card px-3 py-2.5 flex items-center justify-between">
+          <button onclick="shiftExpenseMonth(-1)" class="w-9 h-9 rounded-xl bg-oat border border-sage-border text-ink-main font-bold flex items-center justify-center active:scale-90">‹</button>
+          <div class="text-center">
+            <div class="text-[14px] font-extrabold text-ink-main">${monthLabel}</div>
+            <div class="text-[10px] text-ink-muted">Rekap Pengeluaran Bulanan</div>
+          </div>
+          <button onclick="shiftExpenseMonth(1)" class="w-9 h-9 rounded-xl bg-oat border border-sage-border text-ink-main font-bold flex items-center justify-center active:scale-90">›</button>
+        </section>
+
+        <!-- Kartu Total Pengeluaran & Perbandingan Anggaran Bulanan (Gaya Celenganku) -->
+        <section class="soft-card p-4 bg-gradient-to-br from-[#4A7C6F] to-[#3A6358] text-white border-none space-y-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-white/80">Total Bulan Ini</span>
+              <div class="text-[26px] font-extrabold tracking-tight mt-0.5">${formatRupiah(monthTotal)}</div>
+            </div>
+            <button onclick="openExpenseFormModal()" class="px-3.5 py-2 rounded-2xl bg-white text-sage-dark text-[12px] font-bold shadow-sm active:scale-95 transition">
+              + Catat
+            </button>
+          </div>
+
+          <!-- Bar Perbandingan Anggaran Bulanan -->
+          <div class="p-3 rounded-2xl bg-white/12 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-white/85">Anggaran Bulanan: <strong class="text-white">${formatRupiah(budget)}</strong></span>
+              <button onclick="openEditBudgetModal()" class="px-2 py-0.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[10px] font-semibold active:scale-95">
+                ✎ Ubah
+              </button>
+            </div>
+            <div class="w-full h-2 rounded-full bg-black/20 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300 ${isOverBudget ? 'bg-[#F59E0B]' : 'bg-white'}" style="width: ${budgetPct}%;"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-white/80">
+              <span>${isOverBudget ? `Melebihi anggaran ${formatRupiah(monthTotal - budget)}` : `Sisa anggaran ${formatRupiah(budget - monthTotal)}`}</span>
+              <span class="font-bold text-white">${budgetPct}%</span>
+            </div>
+          </div>
+
+          <div class="pt-1 flex items-center justify-between text-[11px] text-white/85">
+            <span>Total Semua Waktu:</span>
+            <strong class="text-white font-bold">${formatRupiah(allTimeTotal)}</strong>
+          </div>
+        </section>
+
+        <!-- Filter Per Anabul & Kategori -->
+        <section class="space-y-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="setExpensePetFilter('ALL')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0 transition ${petFilter === 'ALL' ? 'bg-sage-teal text-white' : 'bg-white border border-sage-border text-ink-muted'}">
+              🐾 Semua Anabul
+            </button>
+            ${state.pets.map(p => `
+              <button onclick="setExpensePetFilter('${p.id}')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0 transition ${petFilter === p.id ? 'bg-sage-teal text-white' : 'bg-white border border-sage-border text-ink-muted'}">
+                ${escapeHtml(p.name)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="setExpenseCatFilter('ALL')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 transition ${catFilter === 'ALL' ? 'bg-ink-main text-white' : 'bg-oat border border-sage-border text-ink-muted'}">
+              Semua Kategori
+            </button>
+            ${EXPENSE_CATEGORIES.map(c => `
+              <button onclick="setExpenseCatFilter('${c.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 transition ${catFilter === c.id ? 'bg-ink-main text-white' : 'bg-oat border border-sage-border text-ink-muted'}">
+                ${c.icon} ${c.label}
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Breakdown Kategori dengan Progress Bar Kalem -->
+        <section class="soft-card p-4 space-y-3">
+          <h3 class="text-[13px] font-bold text-ink-main">Porsi Kategori (${monthLabel})</h3>
+          <div class="space-y-3">
+            ${breakdown.map(cat => `
+              <div class="space-y-1 cursor-pointer" onclick="setExpenseCatFilter('${catFilter === cat.id ? 'ALL' : cat.id}')">
+                <div class="flex items-center justify-between text-[12px]">
+                  <span class="font-medium text-ink-main">${cat.icon} ${cat.label}</span>
+                  <div class="text-right">
+                    <span class="font-bold text-ink-main">${formatRupiah(cat.subTotal)}</span>
+                    <span class="text-[10px] text-ink-muted ml-1">(${cat.pct}%)</span>
+                  </div>
+                </div>
+                <div class="w-full h-2 rounded-full bg-oat overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300" style="width: ${cat.pct}%; background-color: ${cat.barColor};"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Daftar Transaksi Pengeluaran -->
+        <section class="soft-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[13px] font-bold text-ink-main">Rincian Transaksi (${monthItems.length})</h3>
+            ${catFilter !== 'ALL' ? `<button onclick="setExpenseCatFilter('ALL')" class="text-[11px] font-semibold text-sage-teal">Reset Filter</button>` : ''}
+          </div>
+          ${monthItems.length === 0 ? `
+            <div class="text-center py-6 bg-oat rounded-2xl text-[12px] text-ink-muted">
+              Belum ada pengeluaran tercatat untuk filter ini di bulan ${monthLabel}.
+            </div>
+          ` : `
+            <div class="space-y-2">
+              ${monthItems.map(exp => {
+                const normCat = normalizeExpenseCategory(exp.category);
+                const catMeta = EXPENSE_CATEGORIES.find(c => c.id === normCat) || EXPENSE_CATEGORIES[0];
+                const pet = getPetById(exp.petId);
+                return `
+                  <div class="p-3 rounded-2xl bg-oat/75 border border-sage-border/70 flex items-start justify-between gap-2.5">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0" style="background:${catMeta.bg}; color:${catMeta.text};">
+                        ${catMeta.icon}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-[13px] font-bold text-ink-main">${formatRupiah(exp.amount)}</span>
+                          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-sage-border text-ink-main">${pet ? escapeHtml(pet.name) : 'Umum'}</span>
+                        </div>
+                        <div class="text-[11px] font-medium text-ink-muted mt-0.5">${escapeHtml(normCat)} • ${formatIndoShort(exp.date)}</div>
+                        ${exp.note ? `<p class="text-[11px] text-ink-main/85 mt-0.5">${escapeHtml(exp.note)}</p>` : ''}
+                        <div class="text-[10px] text-ink-soft mt-0.5">Dicatat oleh: ${escapeHtml(exp.loggedBy || 'Saya')}</div>
+                      </div>
+                    </div>
+                    <button onclick="deleteExpense('${exp.id}')" class="text-ink-soft hover:text-cat-blushText text-xs p-1 shrink-0" title="Hapus">🗑️</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function shiftExpenseMonth(delta) {
+      const [y, m] = state.expenseMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      state.expenseMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      saveState();
+      renderApp();
+    }
+
+    function setExpensePetFilter(petId) {
+      state.expensePetFilter = petId;
+      saveState();
+      renderApp();
+    }
+
+    function setExpenseCatFilter(catId) {
+      state.expenseCatFilter = catId;
+      saveState();
+      renderApp();
+    }
+
+    function openEditBudgetModal() {
+      const html = `
+        <form onsubmit="submitEditBudget(event)" class="space-y-3.5">
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Anggaran Bulanan Anabul (Rp)</label>
+            <input type="number" id="budgetValInp" required min="50000" step="50000" value="${Number(state.monthlyBudget) || 1500000}" class="calm-input text-[18px] font-extrabold text-sage-dark" />
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${[500000, 1000000, 1500000, 2500000, 3000000].map(val => `
+              <button type="button" onclick="document.getElementById('budgetValInp').value=${val}" class="px-3 py-1 rounded-xl bg-sage-tint text-sage-teal text-[11px] font-semibold active:scale-95">
+                ${formatRupiah(val)}
+              </button>
+            `).join('')}
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-sage-teal text-white text-[14px] font-bold">
+            Simpan Anggaran
+          </button>
+        </form>
+      `;
+      openModal('Ubah Anggaran Bulanan', html);
+    }
+
+    function submitEditBudget(e) {
+      e.preventDefault();
+      const val = parseInt(document.getElementById('budgetValInp').value, 10);
+      if (isNaN(val) || val <= 0) return;
+      state.monthlyBudget = val;
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Anggaran bulanan diatur ke ${formatRupiah(val)}`, '✓');
+    }
+
+    /*************************************************************************
+     * 9. RENDER VIEW 4: KELUARGA, PROFIL ANABUL & BACKUP DATA
+     *************************************************************************/
+    function getCaregiverRecordCount(name) {
+      let count = 0;
+      state.weights.forEach(x => { if ((x.loggedBy || 'Saya') === name) count++; });
+      state.vaccines.forEach(x => { if ((x.loggedBy || 'Saya') === name) count++; });
+      state.dewormings.forEach(x => { if ((x.loggedBy || 'Saya') === name) count++; });
+      state.symptoms.forEach(x => { if ((x.loggedBy || 'Saya') === name) count++; });
+      state.expenses.forEach(x => { if ((x.loggedBy || 'Saya') === name) count++; });
+      return count;
+    }
+
+    function getRoleBadgeClass(role) {
+      if (role === 'Pemilik Utama') return 'bg-sage-tint text-sage-teal';
+      if (role === 'Pengasuh / Pet Sitter') return 'bg-cat-lavBg text-cat-lavText';
+      return 'bg-cat-peachBg text-cat-peachText';
+    }
+
+    function renderKeluarga() {
+      return `
+        <!-- Bagian 1: Anggota Keluarga & Pengasuh (Family Sharing + Opsi Delete) -->
+        <section class="soft-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-[14px] font-bold text-ink-main">Anggota Keluarga &amp; Pengasuh</h2>
+              <p class="text-[11px] text-ink-muted">Pilih penginput aktif atau hapus anggota dari daftar</p>
+            </div>
+            <button onclick="openAddCaregiverModal()" class="px-3 py-1.5 rounded-xl bg-sage-teal text-white text-[11px] font-semibold shrink-0 active:scale-95 transition">
+              + Anggota
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            ${state.caregivers.map(cg => {
+              const isAct = state.activeCaregiver === cg.name;
+              const recCount = getCaregiverRecordCount(cg.name);
+              const roleCls = getRoleBadgeClass(cg.role);
+              return `
+                <div class="p-3 rounded-2xl border transition flex items-center justify-between gap-2.5 ${isAct ? 'bg-sage-tint/45 border-sage-teal/45' : 'bg-oat/80 border-sage-border/80'}">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" onclick="setActiveCaregiver('${escapeHtml(cg.name)}')">
+                    <div class="w-11 h-11 rounded-2xl bg-white border border-sage-border flex items-center justify-center text-xl shrink-0 shadow-2xs">
+                      ${escapeHtml(cg.avatar || '🧑🏻')}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[13px] font-bold text-ink-main truncate">${escapeHtml(cg.name)}</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${roleCls}">${escapeHtml(cg.role || 'Keluarga')}</span>
+                      </div>
+                      <p class="text-[11px] text-ink-muted mt-0.5">${recCount} catatan diinput</p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${isAct ? `
+                      <span class="px-2.5 py-1.5 rounded-xl bg-sage-teal text-white text-[11px] font-bold">
+                        ✓ Aktif
+                      </span>
+                    ` : `
+                      <button onclick="setActiveCaregiver('${escapeHtml(cg.name)}')" class="px-3 py-1.5 rounded-xl bg-white border border-sage-border text-ink-main text-[11px] font-semibold active:scale-95 transition">
+                        Pilih
+                      </button>
+                    `}
+
+                    <button onclick="deleteCaregiver('${cg.id}')" class="w-9 h-9 rounded-xl bg-cat-blushBg/80 hover:bg-cat-blushBg text-cat-blushText flex items-center justify-center active:scale-90 transition" title="Hapus ${escapeHtml(cg.name)}" aria-label="Hapus ${escapeHtml(cg.name)}">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Bagian 2: Bagikan ke Keluarga (Sync & WhatsApp Report) -->
+        <section class="soft-card p-4 space-y-3 bg-gradient-to-br from-white to-sage-tint/40">
+          <div>
+            <h2 class="text-[14px] font-bold text-ink-main">Bagikan &amp; Sinkronisasi Keluarga</h2>
+            <p class="text-[11px] text-ink-muted">Kirim laporan WhatsApp atau gabungkan catatan dari HP pasangan/keluarga</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            <button onclick="shareWhatsAppSummary()" class="w-full py-3 px-4 rounded-2xl bg-sage-teal text-white text-[13px] font-bold flex items-center justify-center gap-2 shadow-2xs active:scale-[0.98] transition">
+              <span>💬</span>
+              <span>Salin Ringkasan WhatsApp Keluarga / Vet</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openFamilySyncExportModal()" class="py-2.5 px-3 rounded-2xl bg-white border border-sage-border text-ink-main text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <span>📤</span>
+                <span>Kirim Paket Sync</span>
+              </button>
+              <button onclick="openFamilySyncImportModal()" class="py-2.5 px-3 rounded-2xl bg-white border border-sage-border text-sage-teal text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <span>📥</span>
+                <span>Gabung Data</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bagian 3: Daftar Profil Peliharaan (Unlimited Pets) -->
+        <section class="soft-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-[14px] font-bold text-ink-main">Profil Anabul (${state.pets.length})</h2>
+              <p class="text-[11px] text-ink-muted">Tidak ada batas jumlah peliharaan</p>
+            </div>
+            <button onclick="openPetFormModal()" class="px-3 py-1.5 rounded-xl bg-sage-teal text-white text-[11px] font-semibold active:scale-95">+ Tambah Anabul</button>
+          </div>
+
+          <div class="space-y-2.5">
+            ${state.pets.map(p => `
+              <div class="p-3 rounded-2xl bg-oat/80 border border-sage-border/70 space-y-2.5">
+                <div class="flex items-center gap-3">
+                  ${getPetAvatarHTML(p, 'w-13 h-13 w-[52px] h-[52px]', 'text-2xl')}
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h3 class="text-[14px] font-bold text-ink-main truncate">${escapeHtml(p.name)}</h3>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-sage-border text-ink-muted">${escapeHtml(p.species)}</span>
+                    </div>
+                    <p class="text-[11px] text-ink-muted truncate">${escapeHtml(p.breed || '-')} • ${escapeHtml(p.gender)} • ${calculateAgeLabel(p.birthDate)}</p>
+                    ${p.microchip ? `<p class="text-[10px] text-ink-soft mt-0.5">ID: ${escapeHtml(p.microchip)}</p>` : ''}
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-sage-border/60">
+                  <button onclick="openHealthCardModal('${p.id}')" class="py-1.5 rounded-xl bg-sage-tint text-sage-teal text-[11px] font-semibold active:scale-95">🪪 Kartu ID</button>
+                  <button onclick="openPetFormModal('${p.id}')" class="py-1.5 rounded-xl bg-white border border-sage-border text-ink-main text-[11px] font-semibold active:scale-95">✎ Edit</button>
+                  <button onclick="deletePet('${p.id}')" class="py-1.5 rounded-xl bg-cat-blushBg text-cat-blushText text-[11px] font-semibold active:scale-95">🗑️ Hapus</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Bagian 4: Backup, Restore & Export CSV -->
+        <section class="soft-card p-4 space-y-3">
+          <div>
+            <h2 class="text-[14px] font-bold text-ink-main">Cadangan &amp; Ekspor Data</h2>
+            <p class="text-[11px] text-ink-muted">Data tersimpan otomatis di perangkat Anda</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadBackupJSON()" class="py-2.5 px-3 rounded-2xl bg-oat border border-sage-border text-ink-main text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-95">
+              <span>💾</span>
+              <span>Backup JSON</span>
+            </button>
+            <button onclick="triggerRestoreJSON()" class="py-2.5 px-3 rounded-2xl bg-oat border border-sage-border text-ink-main text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-95">
+              <span>📂</span>
+              <span>Restore JSON</span>
+            </button>
+            <button onclick="exportAllCSV()" class="py-2.5 px-3 rounded-2xl bg-sage-tint text-sage-teal text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-95">
+              <span>📊</span>
+              <span>Export CSV</span>
+            </button>
+            <button onclick="confirmResetDemoData()" class="py-2.5 px-3 rounded-2xl bg-cat-blushBg text-cat-blushText text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-95">
+              <span>↺</span>
+              <span>Reset Contoh</span>
+            </button>
+          </div>
+          <input type="file" id="jsonRestoreInput" accept=".json,application/json" class="hidden" onchange="handleRestoreJSONFile(event)" />
+        </section>
+      `;
+    }
+
+    /*************************************************************************
+     * 10. KARTU KESEHATAN DIGITAL (PET HEALTH ID CARD)
+     *************************************************************************/
+    function buildHealthCardPlainText(pet) {
+      const lw = getLatestWeight(pet.id);
+      const lastVac = getLastDoneVaccine(pet.id);
+      const nextVac = getNextScheduledVaccine(pet.id);
+      const { last: lastDew, next: nextDew } = getLastAndNextDeworming(pet.id);
+
+      return [
+        `🪪 *KARTU KESEHATAN DIGITAL — ANABULKU*`,
+        `Nama: *${pet.name}* (${pet.species})`,
+        `ID / Microchip: ${pet.microchip || '-'}`,
+        `Ras & Kelamin: ${pet.breed || '-'} | ${pet.gender}`,
+        `Umur: ${calculateAgeLabel(pet.birthDate)} (Lahir: ${formatIndoShort(pet.birthDate)})`,
+        `Warna / Ciri: ${pet.color || '-'}`,
+        `Status Steril: ${pet.sterile}`,
+        `Berat Terakhir: ${lw ? `${lw.weight.toFixed(2)} kg (${formatIndoShort(lw.date)})` : 'Belum tercatat'}`,
+        `Vaksin Terakhir: ${lastVac ? `${lastVac.name} (${formatIndoShort(lastVac.date)})` : '-'}`,
+        `Jadwal Vaksin Berikutnya: ${nextVac ? `${nextVac.name} — ${formatIndoShort(nextVac.nextDate)}` : '-'}`,
+        `Obat Cacing/Kutu Terakhir: ${lastDew ? `${lastDew.brand} (${formatIndoShort(lastDew.date)})` : '-'}`,
+        `Jadwal Obat Berikutnya: ${nextDew ? `${nextDew.brand} — ${formatIndoShort(nextDew.nextDate)}` : '-'}`,
+        `Alergi / Catatan: ${pet.allergies || 'Tidak ada'}`,
+        `Klinik / Vet: ${pet.clinicName || '-'} ${pet.clinicPhone ? `(${pet.clinicPhone})` : ''}`
+      ].join('\n');
+    }
+
+    function openHealthCardModal(petId) {
+      const pet = getPetById(petId);
+      if (!pet) return;
+      const lw = getLatestWeight(pet.id);
+      const lastVac = getLastDoneVaccine(pet.id);
+      const nextVac = getNextScheduledVaccine(pet.id);
+      const { last: lastDew, next: nextDew } = getLastAndNextDeworming(pet.id);
+
+      const html = `
+        <div class="rounded-[26px] overflow-hidden border border-sage-border shadow-md bg-white">
+          <!-- Card Top Header -->
+          <div class="bg-gradient-to-r from-[#4A7C6F] to-[#3A6358] p-4 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🐾</span>
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-white/80">Pet Health ID Card</div>
+                <div class="text-[13px] font-extrabold">AnabulKu Verified</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] text-white/75 block">ID / Microchip</span>
+              <span class="text-[11px] font-mono font-bold">${escapeHtml(pet.microchip || 'NO-ID')}</span>
+            </div>
+          </div>
+
+          <!-- Pet Identity Section -->
+          <div class="p-4 bg-oat/65 border-b border-sage-border flex items-center gap-3.5">
+            ${getPetAvatarHTML(pet, 'w-16 h-16', 'text-3xl')}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <h4 class="text-[18px] font-extrabold text-ink-main truncate">${escapeHtml(pet.name)}</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sage-tint text-sage-teal">${escapeHtml(pet.species)}</span>
+              </div>
+              <p class="text-[12px] text-ink-muted truncate">${escapeHtml(pet.breed || pet.species)} • ${escapeHtml(pet.gender)}</p>
+              <p class="text-[11px] text-ink-main font-medium mt-0.5">🎂 ${calculateAgeLabel(pet.birthDate)} • 🎨 ${escapeHtml(pet.color || '-')}</p>
+            </div>
+          </div>
+
+          <!-- Vital Health Grid -->
+          <div class="p-4 space-y-3 text-[12px]">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-2.5 rounded-2xl bg-cat-skyBg/70">
+                <span class="text-[10px] font-semibold text-cat-skyText block">Berat Badan Terakhir</span>
+                <strong class="text-[14px] text-ink-main">${lw ? lw.weight.toFixed(2) + ' kg' : '-'}</strong>
+                <span class="text-[10px] text-ink-muted block">${lw ? formatIndoShort(lw.date) : 'Belum ada data'}</span>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-sage-tint/80">
+                <span class="text-[10px] font-semibold text-sage-teal block">Status Steril</span>
+                <strong class="text-[13px] text-ink-main">${escapeHtml(pet.sterile)}</strong>
+                <span class="text-[10px] text-ink-muted block">${escapeHtml(pet.gender)}</span>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-cat-peachBg/60 space-y-1">
+              <span class="text-[10px] font-bold text-cat-peachText uppercase">Status Vaksinasi</span>
+              <div class="flex justify-between text-[11px]">
+                <span class="text-ink-muted">Terakhir:</span>
+                <strong class="text-ink-main">${lastVac ? `${escapeHtml(lastVac.name)} (${formatIndoShort(lastVac.date)})` : '-'}</strong>
+              </div>
+              <div class="flex justify-between text-[11px]">
+                <span class="text-ink-muted">Berikutnya:</span>
+                <strong class="text-cat-peachText">${nextVac ? `${escapeHtml(nextVac.name)} (${formatIndoShort(nextVac.nextDate)})` : '-'}</strong>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-cat-lavBg/65 space-y-1">
+              <span class="text-[10px] font-bold text-cat-lavText uppercase">Obat Cacing &amp; Kutu</span>
+              <div class="flex justify-between text-[11px]">
+                <span class="text-ink-muted">Terakhir:</span>
+                <strong class="text-ink-main">${lastDew ? `${escapeHtml(lastDew.brand)} (${formatIndoShort(lastDew.date)})` : '-'}</strong>
+              </div>
+              <div class="flex justify-between text-[11px]">
+                <span class="text-ink-muted">Berikutnya:</span>
+                <strong class="text-cat-lavText">${nextDew ? `${escapeHtml(nextDew.brand)} (${formatIndoShort(nextDew.nextDate)})` : '-'}</strong>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-cat-blushBg/55">
+              <span class="text-[10px] font-bold text-cat-blushText uppercase block">Alergi &amp; Catatan Khusus</span>
+              <p class="text-[11px] text-ink-main mt-0.5">${escapeHtml(pet.allergies || 'Tidak ada alergi khusus')}</p>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-oat border border-sage-border">
+              <span class="text-[10px] font-bold text-ink-muted uppercase block">Klinik &amp; Dokter Hewan Langganan</span>
+              <p class="text-[12px] font-bold text-ink-main mt-0.5">${escapeHtml(pet.clinicName || 'Belum diisi')}</p>
+              ${pet.clinicPhone ? `<p class="text-[11px] text-sage-teal font-semibold mt-0.5">📞 ${escapeHtml(pet.clinicPhone)}</p>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="copyHealthCard('${pet.id}')" class="py-3 rounded-2xl bg-oat border border-sage-border text-ink-main text-[12px] font-bold flex items-center justify-center gap-1.5 active:scale-95">
+            <span>📋</span>
+            <span>Salin Kartu</span>
+          </button>
+          <button onclick="shareHealthCard('${pet.id}')" class="py-3 rounded-2xl bg-sage-teal text-white text-[12px] font-bold flex items-center justify-center gap-1.5 active:scale-95">
+            <span>📤</span>
+            <span>Bagikan ke Vet</span>
+          </button>
+        </div>
+      `;
+
+      openModal(`Kartu Kesehatan ${pet.name}`, html);
+    }
+
+    function copyHealthCard(petId) {
+      const pet = getPetById(petId);
+      if (!pet) return;
+      copyTextSafe(buildHealthCardPlainText(pet), `Kartu kesehatan ${pet.name} disalin!`);
+    }
+
+    function shareHealthCard(petId) {
+      const pet = getPetById(petId);
+      if (!pet) return;
+      const text = buildHealthCardPlainText(pet);
+      if (navigator.share) {
+        navigator.share({
+          title: `Kartu Kesehatan ${pet.name} — AnabulKu`,
+          text
+        }).catch(() => {});
+      } else {
+        copyTextSafe(text, `Kartu kesehatan ${pet.name} disalin untuk dibagikan!`);
+      }
+    }
+
+    /*************************************************************************
+     * 11. FORM TAMBAH / EDIT ANABUL (UNLIMITED PETS + FOTO KOMPRESI)
+     *************************************************************************/
+    let tempPetPhotoDataUrl = '';
+
+    function openPetFormModal(petId = null) {
+      const existing = petId ? getPetById(petId) : null;
+      tempPetPhotoDataUrl = existing ? (existing.photo || '') : '';
+
+      const html = `
+        <form onsubmit="submitPetForm(event, '${existing ? existing.id : ''}')" class="space-y-3.5">
+          <!-- Upload & Preview Foto -->
+          <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-oat border border-sage-border">
+            <div id="petPhotoPreviewWrap">
+              ${getPetAvatarHTML(existing || { species: 'Kucing', photo: '' }, 'w-16 h-16', 'text-3xl')}
+            </div>
+            <div class="flex-1 space-y-1.5">
+              <div class="text-[12px] font-bold text-ink-main">Foto Anabul</div>
+              <div class="flex items-center gap-2">
+                <label class="px-3 py-1.5 rounded-xl bg-sage-teal text-white text-[11px] font-semibold cursor-pointer active:scale-95">
+                  📷 Pilih Foto
+                  <input type="file" accept="image/*" class="hidden" onchange="handlePetPhotoUpload(event)" />
+                </label>
+                ${tempPetPhotoDataUrl ? `
+                  <button type="button" onclick="clearPetPhotoPreview()" class="px-2.5 py-1.5 rounded-xl bg-cat-blushBg text-cat-blushText text-[11px] font-semibold">Hapus</button>
+                ` : ''}
+              </div>
+              <p class="text-[10px] text-ink-muted">Otomatis dikompres ringan untuk memori HP</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Nama Anabul *</label>
+              <input type="text" id="petNameInp" required placeholder="Contoh: Mochi" value="${existing ? escapeHtml(existing.name) : ''}" class="calm-input" />
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Jenis Hewan</label>
+              <select id="petSpeciesInp" class="calm-input" onchange="refreshDefaultAvatarIfNoPhoto()">
+                ${SPECIES_LIST.map(sp => `<option value="${sp}" ${existing?.species === sp ? 'selected' : ''}>${sp}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Ras / Breed</label>
+              <input type="text" id="petBreedInp" placeholder="Domestik / Poodle" value="${existing ? escapeHtml(existing.breed) : ''}" class="calm-input" />
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Jenis Kelamin</label>
+              <select id="petGenderInp" class="calm-input">
+                <option value="Betina" ${existing?.gender === 'Betina' ? 'selected' : ''}>Betina</option>
+                <option value="Jantan" ${existing?.gender === 'Jantan' ? 'selected' : ''}>Jantan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Tanggal Lahir</label>
+              <input type="date" id="petBirthInp" value="${existing ? existing.birthDate : getLocalDateStr(-365)}" class="calm-input" />
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Status Steril</label>
+              <select id="petSterileInp" class="calm-input">
+                <option value="Sudah Steril" ${existing?.sterile === 'Sudah Steril' ? 'selected' : ''}>Sudah Steril</option>
+                <option value="Belum Steril" ${existing?.sterile === 'Belum Steril' ? 'selected' : ''}>Belum Steril</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Warna / Ciri</label>
+              <input type="text" id="petColorInp" placeholder="Putih belang oren" value="${existing ? escapeHtml(existing.color) : ''}" class="calm-input" />
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">No. Microchip / ID</label>
+              <input type="text" id="petChipInp" placeholder="Opsional" value="${existing ? escapeHtml(existing.microchip) : ''}" class="calm-input" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Alergi / Catatan Khusus</label>
+            <input type="text" id="petAllergyInp" placeholder="Contoh: Alergi ayam, sensitif dingin" value="${existing ? escapeHtml(existing.allergies) : ''}" class="calm-input" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Klinik / Dokter Vet</label>
+              <input type="text" id="petClinicInp" placeholder="Nama klinik / drh." value="${existing ? escapeHtml(existing.clinicName) : ''}" class="calm-input" />
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">No. Telp / WA Vet</label>
+              <input type="tel" id="petPhoneInp" placeholder="0812-xxxx-xxxx" value="${existing ? escapeHtml(existing.clinicPhone) : ''}" class="calm-input" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-sage-teal text-white text-[14px] font-bold shadow-sm active:scale-[0.98] transition">
+            ${existing ? 'Simpan Perubahan Profil' : 'Simpan Profil Anabul'}
+          </button>
+        </form>
+      `;
+
+      openModal(existing ? `Edit Profil ${existing.name}` : 'Tambah Anabul Baru', html);
+    }
+
+    async function handlePetPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        tempPetPhotoDataUrl = await compressImageFile(file);
+        const wrap = document.getElementById('petPhotoPreviewWrap');
+        if (wrap) {
+          wrap.innerHTML = `<img src="${tempPetPhotoDataUrl}" class="w-16 h-16 rounded-full object-cover border-2 border-white shadow-xs" />`;
+        }
+        showToast('Foto berhasil dikompres & siap disimpan', '📷');
+      } catch (err) {
+        showToast('Gagal memproses foto', '⚠️');
+      }
+    }
+
+    function clearPetPhotoPreview() {
+      tempPetPhotoDataUrl = '';
+      refreshDefaultAvatarIfNoPhoto();
+    }
+
+    function refreshDefaultAvatarIfNoPhoto() {
+      if (tempPetPhotoDataUrl) return;
+      const sp = document.getElementById('petSpeciesInp')?.value || 'Kucing';
+      const wrap = document.getElementById('petPhotoPreviewWrap');
+      if (wrap) {
+        wrap.innerHTML = getPetAvatarHTML({ species: sp, photo: '' }, 'w-16 h-16', 'text-3xl');
+      }
+    }
+
+    function submitPetForm(e, editId) {
+      e.preventDefault();
+      const name = document.getElementById('petNameInp').value.trim();
+      if (!name) return;
+
+      const petObj = {
+        id: editId || uid('pet'),
+        name,
+        species: document.getElementById('petSpeciesInp').value,
+        breed: document.getElementById('petBreedInp').value.trim(),
+        gender: document.getElementById('petGenderInp').value,
+        birthDate: document.getElementById('petBirthInp').value,
+        sterile: document.getElementById('petSterileInp').value,
+        color: document.getElementById('petColorInp').value.trim(),
+        microchip: document.getElementById('petChipInp').value.trim(),
+        allergies: document.getElementById('petAllergyInp').value.trim(),
+        clinicName: document.getElementById('petClinicInp').value.trim(),
+        clinicPhone: document.getElementById('petPhoneInp').value.trim(),
+        photo: tempPetPhotoDataUrl
+      };
+
+      if (editId) {
+        const idx = state.pets.findIndex(p => p.id === editId);
+        if (idx !== -1) state.pets[idx] = petObj;
+        showToast(`Profil ${name} diperbarui`, '✓');
+      } else {
+        state.pets.push(petObj);
+        state.selectedPetId = petObj.id;
+        showToast(`${name} ditambahkan ke keluarga!`, '🐾');
+      }
+
+      saveState();
+      closeModal();
+      renderApp();
+    }
+
+    function deletePet(petId) {
+      const pet = getPetById(petId);
+      if (!pet) return;
+      openConfirm(
+        `Hapus ${pet.name}?`,
+        `Seluruh catatan berat badan, vaksin, obat cacing, keluhan, dan pengeluaran milik ${pet.name} juga akan dihapus.`,
+        'Ya, Hapus',
+        () => {
+          state.pets = state.pets.filter(p => p.id !== petId);
+          state.weights = state.weights.filter(w => w.petId !== petId);
+          state.vaccines = state.vaccines.filter(v => v.petId !== petId);
+          state.dewormings = state.dewormings.filter(d => d.petId !== petId);
+          state.symptoms = state.symptoms.filter(s => s.petId !== petId);
+          state.expenses = state.expenses.filter(e => e.petId !== petId);
+          if (state.selectedPetId === petId) {
+            state.selectedPetId = state.pets.length ? state.pets[0].id : 'ALL';
+          }
+          saveState();
+          renderApp();
+          showToast(`Profil ${pet.name} dihapus`, '🗑️');
+        }
+      );
+    }
+
+    /*************************************************************************
+     * 12A. HELPER DROPDOWN ANABUL & FORM BERAT BADAN
+     *************************************************************************/
+    function renderPetSelectDropdown(inputId, defaultPetId) {
+      const selectedId = defaultPetId || (state.selectedPetId !== 'ALL' ? state.selectedPetId : (state.pets[0]?.id || ''));
+      return `
+        <div>
+          <label class="text-[12px] font-semibold text-ink-main block mb-1">Pilih Anabul</label>
+          <select id="${inputId}" class="calm-input font-semibold">
+            ${state.pets.map(p => `
+              <option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>
+                ${escapeHtml(p.name)} (${escapeHtml(p.species)})
+              </option>
+            `).join('')}
+          </select>
+        </div>
+      `;
+    }
+
+    function openWeightFormModal(defaultPetId) {
+      const targetId = defaultPetId || (state.selectedPetId !== 'ALL' ? state.selectedPetId : (state.pets[0]?.id || ''));
+      const latest = targetId ? getLatestWeight(targetId) : null;
+      const suggestedWeight = latest ? latest.weight.toFixed(2) : '';
+
+      const html = `
+        <form onsubmit="submitWeightForm(event)" class="space-y-3.5">
+          ${renderPetSelectDropdown('wPetInp', targetId)}
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Berat Badan (kg) *</label>
+              <input type="number" id="wValInp" required step="0.01" min="0.05" max="150" placeholder="Contoh: 4.25" value="${suggestedWeight}" class="calm-input text-[16px] font-extrabold text-cat-skyText" />
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Kondisi Tubuh</label>
+              <select id="wCondInp" class="calm-input">
+                <option value="Ideal" selected>Ideal</option>
+                <option value="Agak Kurus">Agak Kurus</option>
+                <option value="Gemuk / Chubby">Gemuk / Chubby</option>
+                <option value="Masa Pertumbuhan">Masa Pertumbuhan</option>
+              </select>
+            </div>
+          </div>
+
+          ${renderDatePickerField('wDateInp', getLocalDateStr(0), 'Tanggal Timbang')}
+
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Catatan Tambahan</label>
+            <input type="text" id="wNoteInp" placeholder="Contoh: Timbang pagi sebelum makan" class="calm-input" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-cat-skyText text-white text-[14px] font-bold shadow-sm active:scale-[0.98] transition">
+            Simpan Berat Badan
+          </button>
+        </form>
+      `;
+      openModal('Catat Berat Badan', html);
+    }
+
+    function submitWeightForm(e) {
+      e.preventDefault();
+      const petId = document.getElementById('wPetInp').value;
+      const weight = parseFloat(document.getElementById('wValInp').value);
+      if (!petId || isNaN(weight) || weight <= 0) return;
+
+      state.weights.push({
+        id: uid('w'),
+        petId,
+        date: document.getElementById('wDateInp').value || getLocalDateStr(0),
+        weight: +weight.toFixed(2),
+        condition: document.getElementById('wCondInp').value,
+        note: document.getElementById('wNoteInp').value.trim(),
+        loggedBy: state.activeCaregiver
+      });
+
+      state.selectedPetId = petId;
+      state.healthSubTab = 'berat';
+      selectedWeightChartIdx = null;
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Berat ${weight.toFixed(2)} kg tersimpan`, '⚖️');
+    }
+
+    /*************************************************************************
+     * 12B. FORM JADWAL & RIWAYAT VAKSIN
+     *************************************************************************/
+    function openVaccineFormModal(defaultPetId) {
+      const targetId = defaultPetId || (state.selectedPetId !== 'ALL' ? state.selectedPetId : (state.pets[0]?.id || ''));
+      const pet = getPetById(targetId);
+      const today = getLocalDateStr(0);
+      const next1Yr = addMonthsToDateStr(today, 12);
+
+      const html = `
+        <form onsubmit="submitVaccineForm(event)" class="space-y-3.5">
+          ${renderPetSelectDropdown('vPetInp', targetId)}
+
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Nama / Jenis Vaksin *</label>
+            <input type="text" id="vNameInp" required placeholder="Pilih cepat atau ketik nama vaksin" class="calm-input font-semibold" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              ${VACCINE_PRESETS.map(vp => `
+                <button type="button" onclick="document.getElementById('vNameInp').value='${vp}'" class="px-2.5 py-1 rounded-full bg-cat-peachBg text-cat-peachText text-[11px] font-semibold active:scale-95">
+                  ${vp}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${renderDatePickerField('vDateInp', today, 'Tanggal Vaksin / Rencana')}
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[12px] font-semibold text-ink-main">Jadwal Vaksin Berikutnya (Booster)</label>
+              <button type="button" onclick="setNextVaccineOneYear()" class="px-2.5 py-0.5 rounded-lg bg-cat-peachBg text-cat-peachText text-[11px] font-semibold active:scale-95">+1 Tahun</button>
+            </div>
+            <input type="date" id="vNextDateInp" value="${next1Yr}" onchange="updateDateBadge('vNextDateInp')" class="calm-input" />
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cat-peachBg/75 text-cat-peachText text-[11px] font-semibold">
+              <span>🔔</span>
+              <span id="vNextDateInp_badge">Hari: ${formatIndoFull(next1Yr)}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Status</label>
+              <select id="vStatusInp" class="calm-input">
+                <option value="Terjadwal" selected>Terjadwal</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Klinik / Dokter</label>
+              <input type="text" id="vClinicInp" placeholder="Nama klinik" value="${pet ? escapeHtml(pet.clinicName || '') : ''}" class="calm-input" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Catatan</label>
+            <input type="text" id="vNoteInp" placeholder="Contoh: Bawa buku vaksin & puasa 2 jam" class="calm-input" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-cat-peachText text-white text-[14px] font-bold shadow-sm active:scale-[0.98] transition">
+            Simpan Jadwal Vaksin
+          </button>
+        </form>
+      `;
+      openModal('Catat Jadwal Vaksin', html);
+    }
+
+    function setNextVaccineOneYear() {
+      const base = document.getElementById('vDateInp')?.value || getLocalDateStr(0);
+      const next = addMonthsToDateStr(base, 12);
+      const el = document.getElementById('vNextDateInp');
+      if (el) {
+        el.value = next;
+        updateDateBadge('vNextDateInp');
+      }
+    }
+
+    function submitVaccineForm(e) {
+      e.preventDefault();
+      const petId = document.getElementById('vPetInp').value;
+      const name = document.getElementById('vNameInp').value.trim();
+      if (!petId || !name) return;
+
+      state.vaccines.push({
+        id: uid('vac'),
+        petId,
+        name,
+        date: document.getElementById('vDateInp').value || getLocalDateStr(0),
+        nextDate: document.getElementById('vNextDateInp').value || '',
+        status: document.getElementById('vStatusInp').value,
+        clinic: document.getElementById('vClinicInp').value.trim(),
+        note: document.getElementById('vNoteInp').value.trim(),
+        loggedBy: state.activeCaregiver
+      });
+
+      state.selectedPetId = petId;
+      state.healthSubTab = 'vaksin';
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Jadwal vaksin ${name} tersimpan`, '💉');
+    }
+
+    function markVaccineDone(vacId) {
+      const item = state.vaccines.find(v => v.id === vacId);
+      if (!item) return;
+      item.status = 'Selesai';
+      item.date = getLocalDateStr(0);
+      saveState();
+      renderApp();
+      showToast(`Vaksin ${item.name} ditandai selesai!`, '✅');
+    }
+
+    /*************************************************************************
+     * 12C. FORM OBAT CACING & KUTU
+     *************************************************************************/
+    function openDewormingFormModal(defaultPetId) {
+      const today = getLocalDateStr(0);
+      const next3Mo = addMonthsToDateStr(today, 3);
+
+      const html = `
+        <form onsubmit="submitDewormingForm(event)" class="space-y-3.5">
+          ${renderPetSelectDropdown('dPetInp', defaultPetId)}
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Jenis Perawatan</label>
+              <select id="dTypeInp" class="calm-input">
+                <option value="Obat Cacing">Obat Cacing</option>
+                <option value="Tetes Kutu & Jamur">Tetes Kutu &amp; Jamur</option>
+                <option value="Obat Cacing & Kutu">Obat Cacing &amp; Kutu</option>
+                <option value="Vitamin & Suplemen">Vitamin &amp; Suplemen</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Merek &amp; Dosis *</label>
+              <input type="text" id="dBrandInp" required placeholder="Pilih atau ketik merek" class="calm-input font-semibold" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${DEWORM_PRESETS.map(dp => `
+              <button type="button" onclick="document.getElementById('dBrandInp').value='${dp}'" class="px-2.5 py-1 rounded-full bg-cat-lavBg text-cat-lavText text-[11px] font-semibold active:scale-95">
+                ${dp}
+              </button>
+            `).join('')}
+          </div>
+
+          ${renderDatePickerField('dDateInp', today, 'Tanggal Pemberian')}
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[12px] font-semibold text-ink-main">Pengingat Jadwal Berikutnya</label>
+              <div class="flex gap-1">
+                <button type="button" onclick="setNextDewormOffset(1)" class="px-2.5 py-0.5 rounded-lg bg-cat-lavBg text-cat-lavText text-[11px] font-semibold">+1 Bulan</button>
+                <button type="button" onclick="setNextDewormOffset(3)" class="px-2.5 py-0.5 rounded-lg bg-cat-lavBg text-cat-lavText text-[11px] font-semibold">+3 Bulan</button>
+              </div>
+            </div>
+            <input type="date" id="dNextDateInp" value="${next3Mo}" onchange="updateDateBadge('dNextDateInp')" class="calm-input" />
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cat-lavBg/75 text-cat-lavText text-[11px] font-semibold">
+              <span>🔔</span>
+              <span id="dNextDateInp_badge">Hari: ${formatIndoFull(next3Mo)}</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Catatan</label>
+            <input type="text" id="dNoteInp" placeholder="Contoh: Diberikan sesudah makan" class="calm-input" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-cat-lavText text-white text-[14px] font-bold active:scale-[0.98] transition">
+            Simpan Jadwal Obat
+          </button>
+        </form>
+      `;
+      openModal('Catat Obat Cacing & Kutu', html);
+    }
+
+    function setNextDewormOffset(months) {
+      const base = document.getElementById('dDateInp')?.value || getLocalDateStr(0);
+      const next = addMonthsToDateStr(base, months);
+      const el = document.getElementById('dNextDateInp');
+      if (el) {
+        el.value = next;
+        updateDateBadge('dNextDateInp');
+      }
+    }
+
+    function submitDewormingForm(e) {
+      e.preventDefault();
+      const petId = document.getElementById('dPetInp').value;
+      const brand = document.getElementById('dBrandInp').value.trim();
+      if (!petId || !brand) return;
+
+      state.dewormings.push({
+        id: uid('dew'),
+        petId,
+        type: document.getElementById('dTypeInp').value,
+        brand,
+        date: document.getElementById('dDateInp').value || getLocalDateStr(0),
+        nextDate: document.getElementById('dNextDateInp').value || '',
+        status: 'Terjadwal',
+        note: document.getElementById('dNoteInp').value.trim(),
+        loggedBy: state.activeCaregiver
+      });
+
+      state.selectedPetId = petId;
+      state.healthSubTab = 'cacing';
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Jadwal ${brand} tersimpan`, '💊');
+    }
+
+    function markDewormingDone(dewId) {
+      const item = state.dewormings.find(d => d.id === dewId);
+      if (!item) return;
+      item.status = 'Selesai';
+      item.date = getLocalDateStr(0);
+      saveState();
+      renderApp();
+      showToast(`${item.brand} ditandai selesai!`, '✅');
+    }
+
+    /* 12D. FORM CATATAN KELUHAN & GEJALA */
+    let selectedSymptomTagsSet = new Set();
+
+    function openSymptomFormModal(defaultPetId) {
+      selectedSymptomTagsSet = new Set();
+      const html = `
+        <form onsubmit="submitSymptomForm(event)" class="space-y-3.5">
+          ${renderPetSelectDropdown('sPetInp', defaultPetId)}
+          ${renderDatePickerField('sDateInp', getLocalDateStr(0), 'Tanggal Muncul Gejala')}
+
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1.5">Pilih Gejala (Bisa lebih dari satu)</label>
+            <div class="flex flex-wrap gap-1.5" id="symptomTagChipsWrap">
+              ${SYMPTOM_TAGS.map(tag => `
+                <button type="button" onclick="toggleSymptomTagChip(this, '${tag}')" class="px-3 py-1.5 rounded-full bg-oat border border-sage-border text-ink-main text-[11px] font-semibold transition active:scale-95">
+                  ${tag}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Tingkat Keparahan</label>
+              <select id="sSeverityInp" class="calm-input">
+                <option value="Ringan">Ringan</option>
+                <option value="Sedang">Sedang</option>
+                <option value="Perlu ke Vet">Perlu ke Vet</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Status Kondisi</label>
+              <select id="sStatusInp" class="calm-input">
+                <option value="Masih Dipantau">Masih Dipantau</option>
+                <option value="Sudah Sembuh">Sudah Sembuh</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Catatan Tindakan / Obat *</label>
+            <textarea id="sNoteInp" rows="2" required placeholder="Jelaskan kondisi, frekuensi, atau obat yang diberikan..." class="calm-input"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-cat-blushText text-white text-[14px] font-bold active:scale-[0.98] transition">
+            Simpan Catatan Keluhan
+          </button>
+        </form>
+      `;
+      openModal('Catat Keluhan & Gejala', html);
+    }
+
+    function toggleSymptomTagChip(btn, tag) {
+      if (selectedSymptomTagsSet.has(tag)) {
+        selectedSymptomTagsSet.delete(tag);
+        btn.className = 'px-3 py-1.5 rounded-full bg-oat border border-sage-border text-ink-main text-[11px] font-semibold transition active:scale-95';
+      } else {
+        selectedSymptomTagsSet.add(tag);
+        btn.className = 'px-3 py-1.5 rounded-full bg-cat-blushText text-white border border-cat-blushText text-[11px] font-semibold transition active:scale-95';
+      }
+    }
+
+    function submitSymptomForm(e) {
+      e.preventDefault();
+      const petId = document.getElementById('sPetInp').value;
+      const note = document.getElementById('sNoteInp').value.trim();
+      const tags = selectedSymptomTagsSet.size > 0 ? Array.from(selectedSymptomTagsSet) : ['Keluhan Umum'];
+
+      state.symptoms.push({
+        id: uid('sym'),
+        petId,
+        date: document.getElementById('sDateInp').value || getLocalDateStr(0),
+        tags,
+        severity: document.getElementById('sSeverityInp').value,
+        status: document.getElementById('sStatusInp').value,
+        note,
+        loggedBy: state.activeCaregiver
+      });
+
+      state.selectedPetId = petId;
+      state.healthSubTab = 'keluhan';
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Catatan keluhan tersimpan', '🩺');
+    }
+
+    function toggleSymptomStatus(symId) {
+      const sym = state.symptoms.find(s => s.id === symId);
+      if (!sym) return;
+      sym.status = sym.status === 'Masih Dipantau' ? 'Sudah Sembuh' : 'Masih Dipantau';
+      saveState();
+      renderApp();
+      showToast(`Status diubah: ${sym.status}`, sym.status === 'Sudah Sembuh' ? '🌿' : '🩺');
+    }
+
+    function deleteHealthRecord(collectionKey, itemId) {
+      openConfirm(
+        'Hapus Catatan?',
+        'Catatan kesehatan yang dihapus tidak dapat dikembalikan.',
+        'Ya, Hapus',
+        () => {
+          state[collectionKey] = state[collectionKey].filter(x => x.id !== itemId);
+          selectedWeightChartIdx = null;
+          saveState();
+          renderApp();
+          showToast('Catatan dihapus', '🗑️');
+        }
+      );
+    }
+
+    /*************************************************************************
+     * 13. FORM PENGELUARAN ANABUL (CELENGANKU STYLE)
+     *************************************************************************/
+    function openExpenseFormModal() {
+      const defaultPet = state.selectedPetId !== 'ALL'
+        ? state.selectedPetId
+        : (state.pets[0]?.id || '');
+
+      const quickAmounts = [50000, 100000, 150000, 250000, 500000];
+
+      const html = `
+        <form onsubmit="submitExpenseForm(event)" class="space-y-3.5">
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Nominal Pengeluaran (Rp) *</label>
+            <input type="number" id="expAmountInp" required min="500" step="500" placeholder="150000" class="calm-input text-[18px] font-extrabold text-sage-dark" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              ${quickAmounts.map(amt => `
+                <button type="button" onclick="document.getElementById('expAmountInp').value=${amt}" class="px-2.5 py-1 rounded-xl bg-sage-tint text-sage-teal text-[11px] font-semibold active:scale-95">
+                  ${(amt / 1000)}rb
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Kategori</label>
+              <select id="expCatInp" class="calm-input">
+                ${EXPENSE_CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold text-ink-main block mb-1">Untuk Anabul</label>
+              <select id="expPetInp" class="calm-input">
+                ${state.pets.map(p => `<option value="${p.id}" ${p.id === defaultPet ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                <option value="ALL">Semua Anabul</option>
+              </select>
+            </div>
+          </div>
+
+          ${renderDatePickerField('expDateInp', getLocalDateStr(0), 'Tanggal Transaksi')}
+
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Catatan Keperluan</label>
+            <input type="text" id="expNoteInp" placeholder="Contoh: Beli dry food & snack" class="calm-input" />
+          </div>
+
+          <div class="text-[11px] text-ink-muted bg-oat px-3 py-2 rounded-xl">
+            👤 Dicatat oleh: <strong class="text-ink-main">${escapeHtml(state.activeCaregiver)}</strong>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-sage-teal text-white text-[14px] font-bold shadow-sm active:scale-[0.98] transition">
+            Simpan Pengeluaran
+          </button>
+        </form>
+      `;
+      openModal('Catat Pengeluaran Anabul', html);
+    }
+
+    function submitExpenseForm(e) {
+      e.preventDefault();
+      const amount = parseInt(document.getElementById('expAmountInp').value, 10);
+      if (isNaN(amount) || amount <= 0) return;
+      const date = document.getElementById('expDateInp').value || getLocalDateStr(0);
+
+      state.expenses.push({
+        id: uid('exp'),
+        petId: document.getElementById('expPetInp').value,
+        date,
+        category: document.getElementById('expCatInp').value,
+        amount,
+        note: document.getElementById('expNoteInp').value.trim(),
+        loggedBy: state.activeCaregiver
+      });
+
+      state.expenseMonth = date.slice(0, 7);
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Pengeluaran ${formatRupiah(amount)} tersimpan`, '🧾');
+    }
+
+    function deleteExpense(expId) {
+      openConfirm(
+        'Hapus Pengeluaran?',
+        'Catatan transaksi ini akan dihapus dari rekap bulanan.',
+        'Ya, Hapus',
+        () => {
+          state.expenses = state.expenses.filter(e => e.id !== expId);
+          saveState();
+          renderApp();
+          showToast('Pengeluaran dihapus', '🗑️');
+        }
+      );
+    }
+
+    /*************************************************************************
+     * 14. FAMILY SHARING, SYNC MERGE/REPLACE & BACKUP/EXPORT
+     *************************************************************************/
+    function openCaregiverQuickSwitch() {
+      const html = `
+        <div class="space-y-3">
+          <p class="text-[12px] text-ink-muted">Pilih anggota keluarga yang sedang aktif mencatat:</p>
+          <div class="space-y-2">
+            ${state.caregivers.map(cg => {
+              const isAct = state.activeCaregiver === cg.name;
+              return `
+                <button onclick="setActiveCaregiver('${escapeHtml(cg.name)}'); closeModal();" class="w-full p-3.5 rounded-2xl flex items-center justify-between border transition ${isAct ? 'bg-sage-tint border-sage-teal text-sage-dark font-bold' : 'bg-oat border-sage-border text-ink-main font-medium'}">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-lg">${escapeHtml(cg.avatar || '🧑🏻')}</span>
+                    <div class="text-left">
+                      <div class="text-[13px]">${escapeHtml(cg.name)}</div>
+                      <div class="text-[10px] text-ink-muted font-normal">${escapeHtml(cg.role || 'Keluarga')}</div>
+                    </div>
+                  </div>
+                  <span class="text-[12px]">${isAct ? '✓ Aktif' : 'Pilih'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <button onclick="openAddCaregiverModal()" class="w-full py-2.5 rounded-2xl bg-white border border-dashed border-sage-teal text-sage-teal text-[12px] font-bold">
+            + Tambah Anggota Keluarga / Pengasuh
+          </button>
+        </div>
+      `;
+      openModal('Ganti Penginput Aktif', html);
+    }
+
+    function setActiveCaregiver(name) {
+      state.activeCaregiver = name;
+      saveState();
+      renderApp();
+      showToast(`Penginput aktif: ${name}`, '👤');
+    }
+
+    let selectedNewCgAvatar = '🧑🏻';
+
+    function openAddCaregiverModal() {
+      selectedNewCgAvatar = '🧑🏻';
+      const html = `
+        <form onsubmit="submitNewCaregiver(event)" class="space-y-3.5">
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1.5">Pilih Avatar Emoji</label>
+            <div class="flex flex-wrap gap-2" id="cgAvatarPickerWrap">
+              ${CAREGIVER_AVATARS.map((av, idx) => `
+                <button type="button" onclick="selectNewCgAvatar(this, '${av}')" class="w-10 h-10 rounded-2xl text-xl flex items-center justify-center border transition active:scale-90 ${idx === 0 ? 'bg-sage-tint border-sage-teal ring-2 ring-sage-teal/30' : 'bg-oat border-sage-border'}">
+                  ${av}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Nama Anggota Keluarga / Pengasuh *</label>
+            <input type="text" id="newCgInp" required placeholder="Contoh: Kakak, Adik, Groomer" class="calm-input font-semibold" />
+          </div>
+
+          <div>
+            <label class="text-[12px] font-semibold text-ink-main block mb-1">Peran</label>
+            <select id="newCgRoleInp" class="calm-input">
+              ${CAREGIVER_ROLES.map(r => `<option value="${r}" ${r === 'Keluarga' ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-sage-teal text-white text-[14px] font-bold active:scale-[0.98] transition">
+            Simpan Anggota
+          </button>
+        </form>
+      `;
+      openModal('Tambah Anggota / Pengasuh', html);
+    }
+
+    function selectNewCgAvatar(btn, avatar) {
+      selectedNewCgAvatar = avatar;
+      const wrap = document.getElementById('cgAvatarPickerWrap');
+      if (wrap) {
+        wrap.querySelectorAll('button').forEach(b => {
+          b.className = 'w-10 h-10 rounded-2xl text-xl flex items-center justify-center border transition active:scale-90 bg-oat border-sage-border';
+        });
+      }
+      btn.className = 'w-10 h-10 rounded-2xl text-xl flex items-center justify-center border transition active:scale-90 bg-sage-tint border-sage-teal ring-2 ring-sage-teal/30';
+    }
+
+    function submitNewCaregiver(e) {
+      e.preventDefault();
+      const val = document.getElementById('newCgInp').value.trim();
+      const role = document.getElementById('newCgRoleInp').value;
+      if (!val) return;
+
+      const existing = state.caregivers.find(c => c.name.toLowerCase() === val.toLowerCase());
+      if (existing) {
+        existing.role = role;
+        existing.avatar = selectedNewCgAvatar;
+        state.activeCaregiver = existing.name;
+      } else {
+        state.caregivers.push({
+          id: uid('cg'),
+          name: val,
+          role,
+          avatar: selectedNewCgAvatar
+        });
+        state.activeCaregiver = val;
+      }
+
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`${val} ditambahkan & dipilih`, selectedNewCgAvatar);
+    }
+
+    function deleteCaregiver(cgId) {
+      const target = state.caregivers.find(c => c.id === cgId);
+      if (!target) return;
+
+      if (state.caregivers.length <= 1) {
+        showToast('Minimal harus ada 1 anggota aktif', '⚠️');
+        return;
+      }
+
+      openConfirm(
+        `Hapus ${target.name}?`,
+        `Hapus ${target.name} dari daftar anggota keluarga & pengasuh? Catatan kesehatan dan pengeluaran lama tetap tersimpan.`,
+        'Ya, Hapus',
+        () => {
+          state.caregivers = state.caregivers.filter(c => c.id !== cgId);
+          if (state.activeCaregiver === target.name && state.caregivers.length > 0) {
+            state.activeCaregiver = state.caregivers[0].name;
+          }
+          saveState();
+          renderApp();
+          showToast(`${target.name} dihapus dari daftar`, '🗑️');
+        }
+      );
+    }
+
+    /**
+     * Ringkasan WhatsApp siap kirim ke grup keluarga atau dokter hewan
+     */
+    function buildWhatsAppFamilySummary() {
+      const todayStr = getLocalDateStr(0);
+      const curMonth = todayStr.slice(0, 7);
+      const monthName = `${BULAN_ID[Number(curMonth.split('-')[1]) - 1]} ${curMonth.split('-')[0]}`;
+
+      const lines = [
+        `🐾 *UPDATE ANABULKU — ${formatIndoFull(todayStr)}*`,
+        `Dicatat oleh: ${state.activeCaregiver}`,
+        ``
+      ];
+
+      state.pets.forEach(p => {
+        const lw = getLatestWeight(p.id);
+        const nextVac = getNextScheduledVaccine(p.id);
+        const { next: nextDew } = getLastAndNextDeworming(p.id);
+        const activeSym = state.symptoms.filter(s => s.petId === p.id && s.status === 'Masih Dipantau');
+
+        lines.push(`*${p.name}* (${p.species} • ${calculateAgeLabel(p.birthDate)})`);
+        lines.push(`• Berat terakhir: ${lw ? `${lw.weight.toFixed(2)} kg (${formatIndoShort(lw.date)})` : '-'}`);
+        if (nextVac) {
+          const b = getCountdownBadge(nextVac.nextDate, false);
+          lines.push(`• Vaksin berikutnya: ${nextVac.name} — ${formatIndoShort(nextVac.nextDate)} (${b.text})`);
+        }
+        if (nextDew) {
+          const b = getCountdownBadge(nextDew.nextDate, false);
+          lines.push(`• Obat cacing/kutu: ${nextDew.brand} — ${formatIndoShort(nextDew.nextDate)} (${b.text})`);
+        }
+        if (activeSym.length > 0) {
+          lines.push(`• ⚠️ Dipantau: ${activeSym.map(s => `${s.tags.join(', ')} (${s.severity})`).join('; ')}`);
+        } else {
+          lines.push(`• Kondisi: Sehat & tidak ada keluhan aktif 🌿`);
+        }
+        lines.push(``);
+      });
+
+      const monthExp = state.expenses.filter(e => e.date.startsWith(curMonth));
+      const totalMonthExp = monthExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+      lines.push(`🧾 *Pengeluaran ${monthName}:* ${formatRupiah(totalMonthExp)} (${monthExp.length} transaksi)`);
+
+      return lines.join('\n');
+    }
+
+    function shareWhatsAppSummary() {
+      const text = buildWhatsAppFamilySummary();
+      copyTextSafe(text, 'Ringkasan WhatsApp berhasil disalin!');
+      if (navigator.share) {
+        navigator.share({
+          title: 'Laporan Kesehatan & Pengeluaran AnabulKu',
+          text
+        }).catch(() => {});
+      }
+    }
+
+    /**
+     * Paket Sinkronisasi Keluarga (Export JSON / Kode Teks Ringkas)
+     */
+    function getSyncPayloadObject() {
+      return {
+        app: 'AnabulKu',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        exportedBy: state.activeCaregiver,
+        pets: state.pets,
+        weights: state.weights,
+        vaccines: state.vaccines,
+        dewormings: state.dewormings,
+        symptoms: state.symptoms,
+        expenses: state.expenses,
+        caregivers: state.caregivers
+      };
+    }
+
+    function openFamilySyncExportModal() {
+      // Buat paket JSON ringan (tanpa foto base64 besar jika disalin sebagai teks kode, atau lengkap jika file .json)
+      const lightPayload = {
+        ...getSyncPayloadObject(),
+        pets: state.pets.map(p => ({ ...p, photo: '' }))
+      };
+      const syncCode = JSON.stringify(lightPayload);
+
+      const html = `
+        <div class="space-y-3.5">
+          <p class="text-[12px] text-ink-muted leading-relaxed">
+            Kirim paket sinkronisasi ini ke pasangan atau anggota keluarga via <strong>WhatsApp / AirDrop</strong> agar mereka bisa menggabungkan catatan terbaru ke HP mereka.
+          </p>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadSyncJsonFile()" class="py-3 px-3 rounded-2xl bg-sage-teal text-white text-[12px] font-bold flex items-center justify-center gap-1.5 active:scale-95">
+              <span>📄</span>
+              <span>Unduh / Share .JSON</span>
+            </button>
+            <button onclick="copyFamilySyncCode()" class="py-3 px-3 rounded-2xl bg-oat border border-sage-border text-ink-main text-[12px] font-bold flex items-center justify-center gap-1.5 active:scale-95">
+              <span>📋</span>
+              <span>Salin Kode Teks</span>
+            </button>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-semibold text-ink-muted block mb-1">Pratinjau Kode Sinkronisasi Keluarga:</label>
+            <textarea id="familySyncCodeBox" readonly rows="4" class="calm-input font-mono text-[10px]">${escapeHtml(syncCode)}</textarea>
+          </div>
+        </div>
+      `;
+      openModal('Kirim Paket Sinkronisasi', html);
+    }
+
+    function copyFamilySyncCode() {
+      const box = document.getElementById('familySyncCodeBox');
+      if (box) {
+        copyTextSafe(box.value, 'Kode sinkronisasi disalin! Tempel di WhatsApp keluarga');
+      }
+    }
+
+    function downloadSyncJsonFile() {
+      const payload = getSyncPayloadObject();
+      const fileName = `AnabulKu_Sync_${getLocalDateStr(0)}.json`;
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+
+      // Coba Web Share API dengan file jika didukung iOS Safari
+      try {
+        const file = new File([blob], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
+            title: 'Paket Sinkronisasi AnabulKu',
+            files: [file]
+          }).catch(() => {});
+          return;
+        }
+      } catch (e) {
+        // Fallback ke download biasa
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File sinkronisasi .JSON diunduh', '📤');
+    }
+
+    /**
+     * Gabung Data Keluarga (Merge Tanpa Duplikat atau Replace)
+     */
+    function openFamilySyncImportModal() {
+      const html = `
+        <div class="space-y-3.5">
+          <p class="text-[12px] text-ink-muted leading-relaxed">
+            Pilih file <strong>.json</strong> atau tempel (paste) <strong>Kode Sinkronisasi</strong> dari anggota keluarga Anda:
+          </p>
+
+          <div>
+            <label class="w-full py-2.5 px-3 rounded-2xl bg-oat border border-dashed border-sage-teal text-sage-teal text-[12px] font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+              <span>📂 Pilih File .JSON dari Keluarga</span>
+              <input type="file" accept=".json,application/json" class="hidden" onchange="loadSyncFileIntoTextarea(event)" />
+            </label>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-semibold text-ink-main block mb-1">Atau Tempel Kode Sinkronisasi di Sini:</label>
+            <textarea id="importSyncTextarea" rows="4" placeholder='{"app":"AnabulKu",...}' class="calm-input font-mono text-[11px]"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="processFamilySyncImport('merge')" class="py-3 px-3 rounded-2xl bg-sage-teal text-white text-[12px] font-bold active:scale-95">
+              🔀 Gabung (Merge)
+            </button>
+            <button onclick="processFamilySyncImport('replace')" class="py-3 px-3 rounded-2xl bg-cat-peachBg text-cat-peachText text-[12px] font-bold active:scale-95">
+              ♻️ Timpa (Replace)
+            </button>
+          </div>
+          <p class="text-[10px] text-ink-muted text-center">
+            <strong>Gabung (Merge)</strong> menggabungkan catatan baru dari keluarga tanpa menghapus data Anda dan tanpa duplikat.
+          </p>
+        </div>
+      `;
+      openModal('Gabung Data Keluarga', html);
+    }
+
+    function loadSyncFileIntoTextarea(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const ta = document.getElementById('importSyncTextarea');
+        if (ta) ta.value = ev.target.result;
+        showToast('File berhasil dibaca, pilih Gabung atau Timpa', '📄');
+      };
+      reader.readAsText(file);
+    }
+
+    function mergeById(existingArr, incomingArr, preservePhoto = false) {
+      const map = new Map();
+      existingArr.forEach(item => map.set(item.id, item));
+      (incomingArr || []).forEach(inc => {
+        if (!inc || !inc.id) return;
+        const prev = map.get(inc.id);
+        if (prev && preservePhoto && !inc.photo && prev.photo) {
+          map.set(inc.id, { ...inc, photo: prev.photo });
+        } else {
+          map.set(inc.id, inc);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function processFamilySyncImport(mode) {
+      const raw = document.getElementById('importSyncTextarea')?.value.trim();
+      if (!raw) {
+        showToast('Tempel kode atau pilih file .json dahulu', '⚠️');
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.pets)) {
+          showToast('Format data AnabulKu tidak valid', '⚠️');
+          return;
+        }
+
+        if (mode === 'replace') {
+          state.pets = data.pets;
+          state.weights = data.weights || [];
+          state.vaccines = data.vaccines || [];
+          state.dewormings = data.dewormings || [];
+          state.symptoms = data.symptoms || [];
+          state.expenses = (data.expenses || []).map(e => ({ ...e, category: normalizeExpenseCategory(e.category) }));
+          if (Array.isArray(data.caregivers) && data.caregivers.length) {
+            state.caregivers = normalizeCaregiversList(data.caregivers);
+          }
+          showToast('Data berhasil ditimpa dari paket keluarga!', '♻️');
+        } else {
+          state.pets = mergeById(state.pets, data.pets, true);
+          state.weights = mergeById(state.weights, data.weights);
+          state.vaccines = mergeById(state.vaccines, data.vaccines);
+          state.dewormings = mergeById(state.dewormings, data.dewormings);
+          state.symptoms = mergeById(state.symptoms, data.symptoms);
+          const incExp = (data.expenses || []).map(e => ({ ...e, category: normalizeExpenseCategory(e.category) }));
+          state.expenses = mergeById(state.expenses, incExp);
+          if (Array.isArray(data.caregivers)) {
+            const incomingCgs = normalizeCaregiversList(data.caregivers);
+            const existingNames = new Set(state.caregivers.map(c => c.name.toLowerCase()));
+            incomingCgs.forEach(ic => {
+              if (!existingNames.has(ic.name.toLowerCase())) {
+                state.caregivers.push(ic);
+              }
+            });
+          }
+          showToast('Data keluarga berhasil digabung tanpa duplikat!', '🔀');
+        }
+
+        if (!state.caregivers.some(c => c.name === state.activeCaregiver)) {
+          state.activeCaregiver = state.caregivers[0]?.name || 'Saya';
+        }
+
+        saveState();
+        closeModal();
+        renderApp();
+      } catch (err) {
+        showToast('Gagal membaca format JSON', '⚠️');
+      }
+    }
+
+    /* Backup JSON, Restore JSON & Export CSV */
+    function downloadBackupJSON() {
+      const payload = getSyncPayloadObject();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AnabulKu_Backup_${getLocalDateStr(0)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh', '💾');
+    }
+
+    function triggerRestoreJSON() {
+      const inp = document.getElementById('jsonRestoreInput');
+      if (inp) inp.click();
+    }
+
+    function handleRestoreJSONFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data || !Array.isArray(data.pets)) {
+            showToast('File backup tidak valid', '⚠️');
+            return;
+          }
+          state.pets = data.pets;
+          state.weights = data.weights || [];
+          state.vaccines = data.vaccines || [];
+          state.dewormings = data.dewormings || [];
+          state.symptoms = data.symptoms || [];
+          state.expenses = (data.expenses || []).map(x => ({ ...x, category: normalizeExpenseCategory(x.category) }));
+          if (Array.isArray(data.caregivers) && data.caregivers.length) {
+            state.caregivers = normalizeCaregiversList(data.caregivers);
+          }
+          if (!state.caregivers.some(c => c.name === state.activeCaregiver)) {
+            state.activeCaregiver = state.caregivers[0]?.name || 'Saya';
+          }
+          saveState();
+          renderApp();
+          showToast('Data berhasil dipulihkan dari Backup!', '📂');
+        } catch (err) {
+          showToast('Gagal memulihkan file JSON', '⚠️');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function exportAllCSV() {
+      const rows = [
+        ['Tipe Data', 'Anabul', 'Tanggal', 'Judul / Kategori', 'Nilai / Detail', 'Status / Jadwal Berikutnya', 'Dicatat Oleh', 'Catatan']
+      ];
+
+      state.weights.forEach(w => {
+        const p = getPetById(w.petId);
+        rows.push(['Berat Badan', p?.name || '-', w.date, 'Timbang Rutin', `${w.weight} kg`, w.condition, w.loggedBy || 'Saya', w.note || '']);
+      });
+
+      state.vaccines.forEach(v => {
+        const p = getPetById(v.petId);
+        rows.push(['Vaksin', p?.name || '-', v.date, v.name, v.clinic || '-', `${v.status} (Next: ${v.nextDate || '-'})`, v.loggedBy || 'Saya', v.note || '']);
+      });
+
+      state.dewormings.forEach(d => {
+        const p = getPetById(d.petId);
+        rows.push(['Obat Cacing/Kutu', p?.name || '-', d.date, d.type, d.brand, `${d.status} (Next: ${d.nextDate || '-'})`, d.loggedBy || 'Saya', d.note || '']);
+      });
+
+      state.symptoms.forEach(s => {
+        const p = getPetById(s.petId);
+        rows.push(['Keluhan', p?.name || '-', s.date, s.tags.join(' + '), s.severity, s.status, s.loggedBy || 'Saya', s.note || '']);
+      });
+
+      state.expenses.forEach(e => {
+        const p = e.petId === 'ALL' ? { name: 'Semua Anabul' } : getPetById(e.petId);
+        rows.push(['Pengeluaran', p?.name || 'Umum', e.date, e.category, `Rp ${e.amount}`, 'Selesai', e.loggedBy || 'Saya', e.note || '']);
+      });
+
+      const csvContent = rows
+        .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AnabulKu_Laporan_${getLocalDateStr(0)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diekspor', '📊');
+    }
+
+    function confirmResetDemoData() {
+      openConfirm(
+        'Reset ke Data Contoh?',
+        'Seluruh data saat ini akan diganti kembali dengan data contoh awal Mochi & Boba.',
+        'Ya, Reset',
+        () => {
+          state = createDefaultState();
+          saveState();
+          renderApp();
+          showToast('Data contoh awal dipulihkan', '↺');
+        }
+      );
+    }
+
+    /*************************************************************************
+     * 15. NAVIGASI UTAMA & RENDER ENGINE
+     *************************************************************************/
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+      renderApp();
+      const mainEl = document.getElementById('mainContainer');
+      if (mainEl) mainEl.scrollTop = 0;
+    }
+
+    function renderApp() {
+      // Update Header Date & Caregiver Badge
+      document.getElementById('headerDateLabel').textContent = formatIndoFull(getLocalDateStr(0));
+      document.getElementById('activeCaregiverBadge').textContent = state.activeCaregiver;
+
+      // Update Bottom Tab Bar Active Styles
+      const tabs = ['beranda', 'kesehatan', 'pengeluaran', 'keluarga'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (!btn) return;
+        if (state.activeTab === t) {
+          btn.classList.add('text-sage-teal', 'bg-sage-tint/70');
+          btn.classList.remove('text-ink-muted');
+        } else {
+          btn.classList.remove('text-sage-teal', 'bg-sage-tint/70');
+          btn.classList.add('text-ink-muted');
+        }
+      });
+
+      // Render Active View
+      const container = document.getElementById('mainContainer');
+      if (state.activeTab === 'beranda') {
+        container.innerHTML = renderBeranda();
+      } else if (state.activeTab === 'kesehatan') {
+        container.innerHTML = renderKesehatan();
+      } else if (state.activeTab === 'pengeluaran') {
+        container.innerHTML = renderPengeluaran();
+      } else if (state.activeTab === 'keluarga') {
+        container.innerHTML = renderKeluarga();
+      }
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      initDynamicPwaAssets();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
