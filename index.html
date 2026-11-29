@@ -253,6 +253,7 @@
         selectedPetId: 'ALL',
         healthSubTab: 'berat',
         calendarSubTab: 'semua',
+        calendarDetailTag: 'ALL',
         calendarMonth: curMonth,
         calendarSelectedDate: today,
         expenseMonth: curMonth,
@@ -332,6 +333,7 @@
         return {
           ...def,
           ...parsed,
+          calendarDetailTag: parsed.calendarDetailTag || 'ALL',
           caregivers: Array.isArray(parsed.caregivers) && parsed.caregivers.length ? parsed.caregivers : def.caregivers,
           pets: Array.isArray(parsed.pets) ? parsed.pets : def.pets,
           weights: Array.isArray(parsed.weights) ? parsed.weights : [],
@@ -1039,14 +1041,36 @@
     // =========================================================================
     // 6. TAB 3: KALENDER (REKAP BULANAN VAKSIN, OBAT CACING & KELUHAN)
     // =========================================================================
-    function getCalendarEventsForMonth(ymStr, petFilterId, categoryFilter) {
+    const PRESET_SYMPTOM_FILTERS = [
+      { tag: 'Muntah', icon: '🤢' },
+      { tag: 'Mata berair', icon: '💧' },
+      { tag: 'Diare', icon: '💩' },
+      { tag: 'Nafsu makan turun', icon: '🍽️' },
+      { tag: 'Bersin / Flu', icon: '🤧' },
+      { tag: 'Gatal / Jamur', icon: '🐾' },
+      { tag: 'Lemas', icon: '😴' }
+    ];
+
+    function matchesSymptomTag(tagsArr, filterTag) {
+      if (!filterTag || filterTag === 'ALL') return true;
+      const target = String(filterTag).trim().toLowerCase();
+      return (tagsArr || []).some(t => {
+        const val = String(t).trim().toLowerCase();
+        return val === target || val.includes(target) || target.includes(val);
+      });
+    }
+
+    function getCalendarEventsForMonth(ymStr, petFilterId, categoryFilter, detailTag = 'ALL') {
       const targetPetIds = petFilterId === 'ALL' ? state.pets.map(p => p.id) : [petFilterId];
       const events = [];
+      const hasDetailFilter = detailTag && detailTag !== 'ALL';
 
-      // 1. Vaksin
-      if (categoryFilter === 'semua' || categoryFilter === 'vaksin') {
+      // 1. Vaksin (sembunyikan jika sedang memfilter spesifik gejala keluhan di tab 'semua')
+      const isSymptomDetailActive = categoryFilter === 'semua' && hasDetailFilter;
+      if (!isSymptomDetailActive && (categoryFilter === 'semua' || categoryFilter === 'vaksin')) {
         state.vaccines.forEach(v => {
           if (!targetPetIds.includes(v.petId)) return;
+          if (categoryFilter === 'vaksin' && hasDetailFilter && v.name !== detailTag) return;
           const p = getPetById(v.petId);
           const petName = p ? p.name : 'Anabul';
           if (v.date && v.date.startsWith(ymStr)) {
@@ -1057,8 +1081,10 @@
               petName,
               subType: 'Vaksin Diberikan',
               title: v.name,
+              shortLabel: 'Vaksin',
               note: v.clinic ? `Klinik: ${v.clinic}` : (v.note || ''),
               status: v.status,
+              by: v.by || 'Saya',
               icon: '💉',
               dotColor: '#D47B56',
               badgeCls: 'bg-cat-peachBg text-cat-peachText'
@@ -1073,8 +1099,10 @@
               petName,
               subType: 'Jadwal Booster Vaksin',
               title: v.name,
+              shortLabel: 'Booster',
               note: v.clinic ? `Klinik: ${v.clinic}` : (v.note || ''),
               status: v.status,
+              by: v.by || 'Saya',
               icon: '💉',
               dotColor: '#D47B56',
               badgeCls: 'bg-cat-peachBg text-cat-peachText'
@@ -1084,9 +1112,10 @@
       }
 
       // 2. Obat Cacing
-      if (categoryFilter === 'semua' || categoryFilter === 'cacing') {
+      if (!isSymptomDetailActive && (categoryFilter === 'semua' || categoryFilter === 'cacing')) {
         state.dewormings.forEach(d => {
           if (!targetPetIds.includes(d.petId)) return;
+          if (categoryFilter === 'cacing' && hasDetailFilter && d.name !== detailTag) return;
           const p = getPetById(d.petId);
           const petName = p ? p.name : 'Anabul';
           if (d.date && d.date.startsWith(ymStr)) {
@@ -1097,8 +1126,10 @@
               petName,
               subType: 'Obat Cacing Diberikan',
               title: d.name,
+              shortLabel: 'Obat',
               note: d.dosage ? `Dosis: ${d.dosage}` : (d.note || ''),
               status: d.status,
+              by: d.by || 'Saya',
               icon: '💊',
               dotColor: '#7D66B8',
               badgeCls: 'bg-cat-lavBg text-cat-lavText'
@@ -1113,8 +1144,10 @@
               petName,
               subType: 'Jadwal Obat Cacing',
               title: d.name,
+              shortLabel: 'Obat',
               note: d.dosage ? `Dosis: ${d.dosage}` : (d.note || ''),
               status: d.status,
+              by: d.by || 'Saya',
               icon: '💊',
               dotColor: '#7D66B8',
               badgeCls: 'bg-cat-lavBg text-cat-lavText'
@@ -1127,17 +1160,24 @@
       if (categoryFilter === 'semua' || categoryFilter === 'keluhan') {
         state.symptoms.forEach(s => {
           if (!targetPetIds.includes(s.petId)) return;
+          if ((categoryFilter === 'keluhan' || categoryFilter === 'semua') && hasDetailFilter) {
+            if (!matchesSymptomTag(s.tags, detailTag)) return;
+          }
           if (s.date && s.date.startsWith(ymStr)) {
             const p = getPetById(s.petId);
+            const firstTag = hasDetailFilter ? detailTag : ((s.tags && s.tags[0]) || 'Keluhan');
             events.push({
               date: s.date,
               kind: 'keluhan',
               recordId: s.id,
               petName: p ? p.name : 'Anabul',
-              subType: `Keluhan (${s.severity})`,
+              subType: `Keluhan • ${s.severity}`,
               title: (s.tags || []).join(', ') || 'Gejala Kesehatan',
+              tags: s.tags || [],
+              shortLabel: firstTag,
               note: s.note || '',
               status: s.status,
+              by: s.by || 'Saya',
               icon: '🩺',
               dotColor: '#C86472',
               badgeCls: 'bg-cat-blushBg text-cat-blushText'
@@ -1149,6 +1189,96 @@
       return events;
     }
 
+    function buildCalendarDetailChips(ymStr, petFilterId, sub, activeTag) {
+      const targetPetIds = petFilterId === 'ALL' ? state.pets.map(p => p.id) : [petFilterId];
+
+      if (sub === 'vaksin') {
+        const vacNames = [...new Set(state.vaccines.filter(v => targetPetIds.includes(v.petId)).map(v => v.name).filter(Boolean))];
+        if (vacNames.length === 0) return '';
+        return `
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <button onclick="setCalendarDetailTag('ALL')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 transition ${activeTag === 'ALL' ? 'bg-cat-peachText text-white' : 'bg-white border border-sage-border text-ink-muted'}">
+              Semua Vaksin
+            </button>
+            ${vacNames.map(vn => {
+              const isAct = activeTag === vn;
+              const cnt = state.vaccines.filter(v => targetPetIds.includes(v.petId) && v.name === vn && ((v.date && v.date.startsWith(ymStr)) || (v.status !== 'Selesai' && v.nextDate && v.nextDate.startsWith(ymStr)))).length;
+              return `
+                <button onclick="toggleCalendarDetailTag('${escapeHtml(vn)}')" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 transition ${isAct ? 'bg-cat-peachText text-white shadow-2xs' : 'bg-cat-peachBg/55 text-cat-peachText border border-cat-peachBg'}">
+                  💉 ${escapeHtml(vn)}${cnt > 0 ? ` (${cnt})` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      if (sub === 'cacing') {
+        const dewNames = [...new Set(state.dewormings.filter(d => targetPetIds.includes(d.petId)).map(d => d.name).filter(Boolean))];
+        if (dewNames.length === 0) return '';
+        return `
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <button onclick="setCalendarDetailTag('ALL')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 transition ${activeTag === 'ALL' ? 'bg-cat-lavText text-white' : 'bg-white border border-sage-border text-ink-muted'}">
+              Semua Obat
+            </button>
+            ${dewNames.map(dn => {
+              const isAct = activeTag === dn;
+              const cnt = state.dewormings.filter(d => targetPetIds.includes(d.petId) && d.name === dn && ((d.date && d.date.startsWith(ymStr)) || (d.status !== 'Selesai' && d.nextDate && d.nextDate.startsWith(ymStr)))).length;
+              return `
+                <button onclick="toggleCalendarDetailTag('${escapeHtml(dn)}')" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 transition ${isAct ? 'bg-cat-lavText text-white shadow-2xs' : 'bg-cat-lavBg/55 text-cat-lavText border border-cat-lavBg'}">
+                  💊 ${escapeHtml(dn)}${cnt > 0 ? ` (${cnt})` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // Untuk 'keluhan' maupun 'semua': tampilkan filter detail gejala spesifik (Muntah, Mata berair, dll.)
+      const recordedTags = [];
+      state.symptoms.forEach(s => {
+        if (!targetPetIds.includes(s.petId)) return;
+        (s.tags || []).forEach(t => {
+          if (t && !recordedTags.some(rt => rt.toLowerCase() === t.toLowerCase())) {
+            recordedTags.push(t);
+          }
+        });
+      });
+
+      const combinedChips = [...PRESET_SYMPTOM_FILTERS];
+      recordedTags.forEach(rt => {
+        if (!combinedChips.some(c => c.tag.toLowerCase() === rt.toLowerCase())) {
+          combinedChips.push({ tag: rt, icon: '🩺' });
+        }
+      });
+
+      const allChipLabel = sub === 'keluhan' ? 'Semua Keluhan' : 'Semua Agenda';
+      const wrapCls = sub === 'keluhan' ? 'flex flex-wrap gap-1.5' : 'flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5';
+
+      return `
+        <div class="${wrapCls}">
+          <button onclick="setCalendarDetailTag('ALL')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 transition ${activeTag === 'ALL' ? 'bg-ink-main text-white' : 'bg-white border border-sage-border text-ink-muted'}">
+            ${allChipLabel}
+          </button>
+          ${combinedChips.map(ch => {
+            const isAct = activeTag.toLowerCase() === ch.tag.toLowerCase();
+            const monthCount = state.symptoms.filter(s =>
+              targetPetIds.includes(s.petId) &&
+              s.date && s.date.startsWith(ymStr) &&
+              matchesSymptomTag(s.tags, ch.tag)
+            ).length;
+            return `
+              <button onclick="toggleCalendarDetailTag('${escapeHtml(ch.tag)}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 transition flex items-center gap-1 ${isAct ? 'bg-cat-blushText text-white shadow-2xs' : 'bg-white border border-sage-border text-ink-main hover:bg-cat-blushBg/35'}">
+                <span>${ch.icon}</span>
+                <span>${escapeHtml(ch.tag)}</span>
+                ${monthCount > 0 ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isAct ? 'bg-white/25 text-white' : 'bg-cat-blushBg text-cat-blushText'}">${monthCount}</span>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
     function renderKalender() {
       const ym = state.calendarMonth || getTodayISO().slice(0, 7);
       const [yrStr, moStr] = ym.split('-');
@@ -1157,6 +1287,7 @@
       const monthLabel = `${BULAN_ID[monthIdx]} ${year}`;
 
       const sub = state.calendarSubTab || 'semua';
+      const detailTag = state.calendarDetailTag || 'ALL';
       const filterTabs = [
         { id: 'semua', label: 'Semua', dot: '#4A7C6F' },
         { id: 'vaksin', label: 'Vaksin', dot: '#D47B56' },
@@ -1164,7 +1295,7 @@
         { id: 'keluhan', label: 'Keluhan', dot: '#C86472' }
       ];
 
-      const monthEvents = getCalendarEventsForMonth(ym, state.selectedPetId, sub);
+      const monthEvents = getCalendarEventsForMonth(ym, state.selectedPetId, sub, detailTag);
       const eventsByDate = {};
       monthEvents.forEach(ev => {
         if (!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
@@ -1181,7 +1312,7 @@
 
       const dayCells = [];
       for (let empty = 0; empty < firstDayOfMonth; empty++) {
-        dayCells.push(`<div class="h-11"></div>`);
+        dayCells.push(`<div class="h-[52px]"></div>`);
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -1190,16 +1321,22 @@
         const isSelected = state.calendarSelectedDate === dateIso;
         const isToday = todayIso === dateIso;
 
-        // Distinct kinds on this date
         const kinds = [...new Set(dayEvs.map(e => e.kind))];
         let highlightBg = 'bg-transparent text-ink-main hover:bg-oat';
         if (isSelected) {
           highlightBg = 'bg-sage-teal text-white shadow-2xs';
         } else if (dayEvs.length > 0) {
-          if (sub === 'vaksin') highlightBg = 'bg-cat-peachBg text-cat-peachText font-bold';
-          else if (sub === 'cacing') highlightBg = 'bg-cat-lavBg text-cat-lavText font-bold';
-          else if (sub === 'keluhan') highlightBg = 'bg-cat-blushBg text-cat-blushText font-bold';
-          else highlightBg = 'bg-sage-tint/80 text-ink-main font-bold';
+          if (detailTag !== 'ALL' && (sub === 'keluhan' || sub === 'semua')) {
+            highlightBg = 'bg-cat-blushBg text-cat-blushText font-bold ring-1 ring-cat-blushText/30';
+          } else if (sub === 'vaksin') {
+            highlightBg = 'bg-cat-peachBg text-cat-peachText font-bold';
+          } else if (sub === 'cacing') {
+            highlightBg = 'bg-cat-lavBg text-cat-lavText font-bold';
+          } else if (sub === 'keluhan') {
+            highlightBg = 'bg-cat-blushBg text-cat-blushText font-bold';
+          } else {
+            highlightBg = 'bg-sage-tint/85 text-ink-main font-bold';
+          }
         }
 
         const dotsHtml = kinds.slice(0, 3).map(k => {
@@ -1207,17 +1344,23 @@
           return `<span class="w-1.5 h-1.5 rounded-full" style="background-color:${color}"></span>`;
         }).join('');
 
+        const microText = dayEvs.length > 0
+          ? (dayEvs.length > 1 && detailTag === 'ALL' ? `${dayEvs.length} item` : dayEvs[0].shortLabel)
+          : '';
+
         dayCells.push(`
-          <button onclick="selectCalendarDate('${dateIso}')" class="h-11 rounded-2xl flex flex-col items-center justify-center relative transition active:scale-90 ${highlightBg} ${isToday && !isSelected ? 'ring-1 ring-sage-teal' : ''}">
-            <span class="text-[12px] leading-none ${isSelected || dayEvs.length ? 'font-bold' : 'font-medium'}">${day}</span>
+          <button onclick="selectCalendarDate('${dateIso}')" class="h-[52px] px-0.5 rounded-2xl flex flex-col items-center justify-center relative transition active:scale-90 ${highlightBg} ${isToday && !isSelected ? 'ring-1 ring-sage-teal' : ''}">
+            <span class="text-[12px] leading-none ${isSelected || dayEvs.length ? 'font-extrabold' : 'font-medium'}">${day}</span>
             <div class="flex items-center gap-0.5 mt-1 h-1.5">
               ${dotsHtml}
             </div>
+            <span class="text-[8.5px] leading-tight truncate max-w-full mt-0.5 font-semibold ${isSelected ? 'text-white/95' : 'opacity-85'}">${escapeHtml(microText)}</span>
           </button>
         `);
       }
 
       const selectedDayEvents = eventsByDate[state.calendarSelectedDate] || [];
+      const matchingDatesCount = Object.keys(eventsByDate).length;
 
       return `
         <!-- Strip Pemilih Anabul (Seragam dengan Tab Kesehatan) -->
@@ -1225,7 +1368,7 @@
           ${renderPetSelectorStrip(false)}
         </section>
 
-        <!-- Filter Kategori Kalender (Vaksin, Obat Cacing, Keluhan) -->
+        <!-- Filter Kategori Utama Kalender (Semua, Vaksin, Obat Cacing, Keluhan) -->
         <section class="grid grid-cols-4 gap-1.5">
           ${filterTabs.map(t => {
             const act = sub === t.id;
@@ -1238,8 +1381,13 @@
           }).join('')}
         </section>
 
+        <!-- Filter Detail Gejala / Jenis Perawatan (Muntah, Mata berair, Vaksin, Obat, dll.) -->
+        <section class="space-y-1">
+          ${buildCalendarDetailChips(ym, state.selectedPetId, sub, detailTag)}
+        </section>
+
         <!-- Grid Kalender Bulanan Penuh -->
-        <section class="soft-card p-4 space-y-3">
+        <section class="soft-card p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-xl bg-oat border border-sage-border flex items-center justify-center text-ink-main font-bold active:scale-90">‹</button>
             <div class="text-center">
@@ -1265,12 +1413,19 @@
             ${dayCells.join('')}
           </div>
 
-          <!-- Legenda Warna -->
-          <div class="flex items-center justify-center gap-4 pt-2 border-t border-sage-border/70 text-[10px] font-semibold text-ink-muted">
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#D47B56]"></span> Vaksin</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#7D66B8]"></span> Obat Cacing</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#C86472]"></span> Keluhan</span>
-          </div>
+          <!-- Status Filter Aktif atau Legenda Warna -->
+          ${detailTag !== 'ALL' ? `
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-sage-border/70 text-[11px]">
+              <span class="text-ink-muted truncate">Filter: <strong class="text-ink-main">${escapeHtml(detailTag)}</strong> (${matchingDatesCount} tgl)</span>
+              <button onclick="setCalendarDetailTag('ALL')" class="px-2.5 py-1 rounded-lg bg-oat border border-sage-border text-ink-main font-bold text-[10px] shrink-0">✕ Reset Filter</button>
+            </div>
+          ` : `
+            <div class="flex items-center justify-center gap-4 pt-2 border-t border-sage-border/70 text-[10px] font-semibold text-ink-muted">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#D47B56]"></span> Vaksin</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#7D66B8]"></span> Obat Cacing</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#C86472]"></span> Keluhan</span>
+            </div>
+          `}
         </section>
 
         <!-- Detail Rincian Tanggal yang Dipilih -->
@@ -1278,7 +1433,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h4 class="text-[13px] font-bold text-ink-main">${formatDateWithDay(state.calendarSelectedDate)}</h4>
-              <p class="text-[11px] text-ink-muted">${selectedDayEvents.length} agenda / catatan kesehatan</p>
+              <p class="text-[11px] text-ink-muted">${selectedDayEvents.length} agenda / catatan kesehatan${detailTag !== 'ALL' ? ` (${escapeHtml(detailTag)})` : ''}</p>
             </div>
             <button onclick="openQuickAddFromCalendar('${state.calendarSelectedDate}')" class="px-3 py-1.5 rounded-xl bg-sage-teal text-white text-[11px] font-bold active:scale-95 shrink-0">
               + Catat
@@ -1287,28 +1442,49 @@
 
           ${selectedDayEvents.length === 0 ? `
             <div class="p-3.5 rounded-2xl bg-oat/75 border border-sage-border/60 text-center text-[11px] text-ink-muted">
-              Tidak ada jadwal atau catatan ${state.calendarSubTab === 'semua' ? 'kesehatan' : state.calendarSubTab === 'cacing' ? 'obat cacing' : state.calendarSubTab} pada tanggal ini.
+              Tidak ada jadwal atau catatan ${detailTag !== 'ALL' ? `"${escapeHtml(detailTag)}"` : (state.calendarSubTab === 'semua' ? 'kesehatan' : state.calendarSubTab === 'cacing' ? 'obat cacing' : state.calendarSubTab)} pada tanggal ini.
             </div>
           ` : `
-            <div class="space-y-2">
+            <div class="space-y-2.5">
               ${selectedDayEvents.map(ev => `
-                <div class="p-3 rounded-2xl bg-oat/85 border border-sage-border/80 flex items-start justify-between gap-2.5">
-                  <div class="flex items-start gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-xl ${ev.badgeCls} flex items-center justify-center text-base shrink-0">${ev.icon}</div>
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-[12px] font-bold text-ink-main">${escapeHtml(ev.petName)}</span>
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${ev.badgeCls}">${escapeHtml(ev.subType)}</span>
+                <div class="p-3 rounded-2xl bg-oat/85 border border-sage-border/80 space-y-2">
+                  <div class="flex items-start justify-between gap-2.5">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl ${ev.badgeCls} flex items-center justify-center text-base shrink-0">${ev.icon}</div>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-[12px] font-bold text-ink-main">${escapeHtml(ev.petName)}</span>
+                          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${ev.badgeCls}">${escapeHtml(ev.subType)}</span>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ev.status === 'Selesai' || ev.status === 'Sudah Sembuh' ? 'bg-cat-mintBg text-cat-mintText' : 'bg-white border border-sage-border text-ink-muted'}">${escapeHtml(ev.status)}</span>
+                        </div>
+                        <div class="text-[12px] font-bold text-ink-main mt-1">${escapeHtml(ev.title)}</div>
+                        ${ev.tags && ev.tags.length > 0 ? `
+                          <div class="flex flex-wrap gap-1 mt-1.5">
+                            ${ev.tags.map(tg => `
+                              <button onclick="toggleCalendarDetailTag('${escapeHtml(tg)}')" class="text-[10px] font-semibold px-2 py-0.5 rounded-lg transition ${detailTag.toLowerCase() === tg.toLowerCase() ? 'bg-cat-blushText text-white' : 'bg-white border border-sage-border text-ink-main hover:bg-cat-blushBg/40'}">
+                                #${escapeHtml(tg)}
+                              </button>
+                            `).join('')}
+                          </div>
+                        ` : ''}
+                        ${ev.note ? `<p class="text-[11px] text-ink-main mt-1.5 bg-white/85 p-2 rounded-xl border border-sage-border/60">${escapeHtml(ev.note)}</p>` : ''}
+                        <p class="text-[10px] text-ink-soft mt-1">Dicatat oleh ${escapeHtml(ev.by || 'Saya')}</p>
                       </div>
-                      <div class="text-[12px] font-semibold text-ink-main mt-0.5">${escapeHtml(ev.title)}</div>
-                      ${ev.note ? `<p class="text-[11px] text-ink-muted mt-0.5">${escapeHtml(ev.note)}</p>` : ''}
                     </div>
                   </div>
-                  ${ev.status !== 'Selesai' && (ev.kind === 'vaksin' || ev.kind === 'cacing') ? `
-                    <button onclick="${ev.kind === 'vaksin' ? `markVaccineDone('${ev.recordId}')` : `markDewormingDone('${ev.recordId}')`}" class="px-2.5 py-1.5 rounded-xl bg-sage-teal text-white text-[10px] font-bold shrink-0 active:scale-95">
-                      ✓ Selesai
-                    </button>
-                  ` : ''}
+                  ${ev.kind === 'keluhan' ? `
+                    <div class="pt-1.5 border-t border-sage-border/50 flex justify-end">
+                      <button onclick="toggleSymptomStatus('${ev.recordId}')" class="px-2.5 py-1 rounded-xl text-[10px] font-bold active:scale-95 ${ev.status === 'Sudah Sembuh' ? 'bg-white border border-sage-border text-ink-muted' : 'bg-cat-mintBg text-cat-mintText'}">
+                        ${ev.status === 'Sudah Sembuh' ? '↺ Tandai Masih Dipantau' : '✓ Tandai Sudah Sembuh'}
+                      </button>
+                    </div>
+                  ` : (ev.status !== 'Selesai' ? `
+                    <div class="pt-1.5 border-t border-sage-border/50 flex justify-end">
+                      <button onclick="${ev.kind === 'vaksin' ? `markVaccineDone('${ev.recordId}')` : `markDewormingDone('${ev.recordId}')`}" class="px-2.5 py-1 rounded-xl bg-sage-teal text-white text-[10px] font-bold active:scale-95">
+                        ✓ Tandai Selesai
+                      </button>
+                    </div>
+                  ` : '')}
                 </div>
               `).join('')}
             </div>
@@ -1319,6 +1495,21 @@
 
     function setCalendarSubTab(tab) {
       state.calendarSubTab = tab;
+      state.calendarDetailTag = 'ALL';
+      saveState();
+      renderApp();
+    }
+
+    function setCalendarDetailTag(tag) {
+      state.calendarDetailTag = tag || 'ALL';
+      saveState();
+      renderApp();
+    }
+
+    function toggleCalendarDetailTag(tag) {
+      if (!tag) return;
+      const cur = (state.calendarDetailTag || 'ALL').toLowerCase();
+      state.calendarDetailTag = cur === tag.toLowerCase() ? 'ALL' : tag;
       saveState();
       renderApp();
     }
@@ -2383,6 +2574,7 @@
                 <button type="button" onclick="toggleSymptomTag(this, '${tg}')" class="sym-tag-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-oat border border-sage-border text-ink-main">${tg}</button>
               `).join('')}
             </div>
+            <input id="sCustomTag" type="text" placeholder="Atau ketik gejala lain (opsional)..." class="mt-2 w-full px-3 py-2 rounded-xl bg-oat border border-sage-border text-[12px]" />
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
@@ -2427,9 +2619,14 @@
       const date = document.getElementById('sDate').value;
       const severity = document.getElementById('sSeverity').value;
       const note = document.getElementById('sNote').value.trim();
+      const customTag = document.getElementById('sCustomTag')?.value.trim();
       if (!petId || !date) return;
 
-      const tags = tempSymptomTags.length ? [...tempSymptomTags] : ['Keluhan Umum'];
+      const combined = [...tempSymptomTags];
+      if (customTag && !combined.some(t => t.toLowerCase() === customTag.toLowerCase())) {
+        combined.push(customTag);
+      }
+      const tags = combined.length ? combined : ['Keluhan Umum'];
       state.symptoms.push({
         id: 's-' + Date.now(),
         petId,
